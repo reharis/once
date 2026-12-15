@@ -2,23 +2,17 @@
 
 - The cipher is AES-256-GCM.
 - Each secret gets a fresh random 256-bit key, and that key encrypts exactly one message.
-- The encrypted payload is an envelope: a length prefix, a JSON header, then the raw content bytes, all encrypted together.
-- The prefix is a 2-byte unsigned big-endian integer counting only the JSON header bytes (maximum 65,535 bytes). It excludes the prefix itself, content and padding.
-- The header must be a UTF-8 JSON object without a byte order mark (BOM). Readers must reject a BOM or duplicate member names within any object. Any field order and valid JSON whitespace are allowed.
-- Writers and readers must ensure that all JSON header strings, including field names and strings in unknown fields, decode to Unicode scalar values. Accept valid escaped surrogate pairs and reject unpaired surrogates without replacement.
-- Within each JSON object, writers and readers must reject duplicate field names after decoding JSON escapes. Compare Unicode scalar sequences exactly, case-sensitively and without normalization.
-- Writers and readers must enforce a maximum JSON header nesting depth of 16, including in unknown fields. The root object has depth 1. Each nested object or array adds one level. Primitive values add no depth.
+- Encrypt the entire plaintext envelope together, including the length prefix, binary header, raw content and padding.
 - A version byte starts the token, outside the encryption, and it is authenticated as associated data.
 - The v1 version byte is `0x01`. Version `0x00` is reserved and invalid. Readers must reject invalid or unsupported versions before making any request.
-- Readers ignore header fields they do not know; a change that is not safe to ignore needs a new version byte.
-- The header `type` field must be a string containing only a base MIME type (`type/subtype`). Writers must omit MIME parameters and readers must reject parameterized values. UTF-8 is the default encoding for textual content.
+- The MIME type must contain only an ASCII base MIME type (`type/subtype`). Writers must omit MIME parameters and readers must reject parameterized values. UTF-8 is the default encoding for textual content.
 - Writers must emit lowercase MIME types. Readers must accept any valid capitalization and normalize ASCII letters to lowercase before matching the type or applying the unknown-type fallback.
-- Readers treat an unknown `type` as raw bytes (`application/octet-stream`), so the content always reaches the user.
-- If textual content fails strict UTF-8 decoding, readers must return the original content bytes unchanged as `application/octet-stream`. Never substitute replacement characters. This fallback applies only to content. Invalid UTF-8 in the JSON header remains a decoding error.
+- Readers treat a valid but unknown MIME type as raw bytes (`application/octet-stream`), so the content always reaches the user.
+- If textual content fails strict UTF-8 decoding, readers must return the original content bytes unchanged as `application/octet-stream`. Never substitute replacement characters. This fallback applies only to content.
 - Writers and readers must preserve all content bytes exactly, including any leading BOM, whitespace and line endings. Do not normalize Unicode, trim, transcode or otherwise transform content.
 - Readers never execute or render active content.
-- Writers must apply Padmé to the combined byte length of the prefix, JSON header and content. The padded plaintext envelope is at least 256 bytes. Exclude the nonce and authentication tag from this calculation.
-- Writers fill padding with zero bytes (`0x00`). Readers impose no padding or minimum envelope size requirement. After authentication and envelope validation, readers return exactly `length` content bytes and discard all remaining bytes without inspecting their values or recalculating the Padmé target.
+- Writers must apply Padmé to the combined byte length of the prefix, binary header including any extensions and content. The padded plaintext envelope is at least 256 bytes. Exclude the nonce and authentication tag from this calculation.
+- Writers fill padding with zero bytes (`0x00`). Readers impose no padding or minimum envelope size requirement. After authentication and envelope validation, readers return exactly `N` content bytes and discard all remaining bytes without inspecting their values or recalculating the Padmé target.
 - Before encryption, writers must reject padded plaintext envelopes larger than 68,719,476,704 bytes (2^36 − 32), the AES-GCM maximum. Count the prefix, header, content and padding. Exclude the nonce and authentication tag.
 - v1 sets no additional payload size cap beyond the format constraints. Clients and servers may set their own operational limits. Chunked encryption is out of scope for v1.
 - Writers and readers must normalize the passphrase to Unicode NFC, then encode it as UTF-8 for PBKDF2. Preserve case and all whitespace. Do not trim or case-fold.
@@ -33,15 +27,30 @@
 - AES-GCM associated data is exactly the first two bytes of the decoded token, in order: the version byte followed by the cost level byte.
 - The secret ID is the 32-byte output of HKDF-SHA256 using the link key and the `once/v1/id` label. The link carries no separate ID.
 - The spec defines the token, not the domain.
-- The v1 header defines only two required fields: `type` and `length`.
-- After successful authentication, readers must reject a malformed envelope with a decoding error and return no content. This includes invalid header boundaries, malformed JSON, missing required fields and invalid field values. Do not attempt partial recovery.
-- Writers and readers must enforce the JSON number token syntax `0` or `[1-9][0-9]*` for `length`, matching the entire token before numeric conversion. Reject signs (including `-0`), leading zeros, fractions, exponents and quoted numbers.
-- `length` must be a JSON integer from 0 through 9,007,199,254,740,991 (2^53 − 1), inclusive. It counts content bytes only. Readers must reject values exceeding the bytes remaining after the header in the decrypted envelope, including padding.
-- Empty content is valid. Set `length` to 0 and apply the same padding rules as for nonempty content.
 - The nonce is 12 random bytes, stored in the blob.
 - The stored blob is the 12-byte nonce followed by the ciphertext and the full 128-bit (16-byte) AES-GCM authentication tag. Writers produce at least 284 bytes (12 + 256 + 16). Readers must not use this as a minimum for acceptance.
 - Readers reject unsupported versions and cost levels before requesting retrieval.
 - The PBKDF2 cost is a one-byte level in the token; the spec maps each level to an iteration count (level 1 = 600,000), and readers reject unknown levels.
+
+## v1 binary envelope
+
+All lengths count bytes. Integers are unsigned and big-endian. Offsets start at zero in the decrypted envelope.
+
+| Offset | Size in bytes | Field |
+|---:|---:|---|
+| 0 | 2 | Header length `H` |
+| 2 | 8 | Content length `N` |
+| 10 | 2 | MIME type length `M` |
+| 12 | `M` | ASCII MIME type |
+| `12 + M` | `E` | Optional extension bytes |
+| `2 + H` | `N` | Raw content |
+| `2 + H + N` | Remaining bytes | Padding |
+
+- `H = 10 + M + E` counts the two length fields inside the header, the MIME type and any extensions. It excludes the two-byte prefix, content and padding. Writers must reject headers larger than 65,535 bytes.
+- v1 defines no extensions. Writers emit `E = 0`. Readers skip the final `E = H − 10 − M` header bytes without interpreting them. Future extensions must be safe to ignore. Any change that requires readers to understand it needs a new version byte.
+- `N` counts only content bytes. Empty content is valid (`N = 0`) and follows the same padding rules as nonempty content.
+- After successful authentication, readers must check that the prefix is present and that `H` is at least 10 and fits within the bytes following the prefix. Then check `M ≤ H − 10` and validate the MIME type. Finally, check that `N` fits within the bytes remaining after the header, including padding.
+- Use checked arithmetic and compare the full 64-bit value of `N` before narrowing it or allocating space for content. On any malformed envelope, return a decoding error and no content. Do not attempt partial recovery.
 
 ## v1 HKDF parameters
 
