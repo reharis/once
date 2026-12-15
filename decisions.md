@@ -7,6 +7,8 @@
 - The v1 version byte is `0x01`. Version `0x00` is reserved and invalid. Readers must reject invalid or unsupported versions before making any request.
 - The MIME type must contain only an ASCII base MIME type (`type/subtype`). Writers must omit MIME parameters and readers must reject parameterized values. UTF-8 is the default encoding for textual content.
 - Writers must emit lowercase MIME types. Readers must accept any valid capitalization and normalize ASCII letters to lowercase before matching the type or applying the unknown-type fallback.
+- Each MIME component follows RFC 6838 section 4.2 restricted name syntax (1–127 ASCII characters). Keep the two-byte M field.
+- v1 readers recognize only `text/plain` as strict UTF-8 and `application/octet-stream` as raw bytes.
 - Readers treat a valid but unknown MIME type as raw bytes (`application/octet-stream`), so the content always reaches the user.
 - If textual content fails strict UTF-8 decoding, readers must return the original content bytes unchanged as `application/octet-stream`. Never substitute replacement characters. This fallback applies only to content.
 - Writers and readers must preserve all content bytes exactly, including any leading BOM, whitespace and line endings. Do not normalize Unicode, trim, transcode or otherwise transform content.
@@ -31,6 +33,7 @@
 - The stored blob is the 12-byte nonce followed by the ciphertext and the full 128-bit (16-byte) AES-GCM authentication tag. Writers produce at least 284 bytes (12 + 256 + 16). Readers must not use this as a minimum for acceptance.
 - Readers reject unsupported versions and cost levels before requesting retrieval.
 - The PBKDF2 cost is a one-byte level in the token; the spec maps each level to an iteration count (level 1 = 600,000), and readers reject unknown levels.
+- Only cost levels 0 and 1 are initially assigned. Assigned iteration counts are immutable. Writers may retire older levels. Readers must support all levels assigned in the revision they implement.
 
 ## v1 binary envelope
 
@@ -116,4 +119,5 @@ Reference vectors for padded_size, in bytes. The nonce and tag are excluded.
 ## Error handling
 
 - Define language-independent error categories for invalid tokens, unsupported versions, unsupported cost levels, invalid passphrase format, authentication failure, malformed envelopes and oversized payloads. SDKs may use their native error representations.
-- Leave the division of these decisions between client and server specifications to the formal drafting stage.
+- Readers report the first failure in this order — token encoding, length and canonical form, reserved version 0x00 (invalid token), unsupported nonzero version, unsupported cost level, passphrase format, API retrieval, blob authentication, then envelope validation.
+- Blobs shorter than 28 bytes and failed GCM verification both return authentication failure. Only authenticated plaintext can produce a malformed envelope error.
