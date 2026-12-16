@@ -71,8 +71,18 @@ Use the exact case-sensitive ASCII bytes of each label as HKDF info, with no tra
 - At creation, the client computes SHA-256(secret_id) and SHA-256(retrieval_token) separately over the raw 32-byte values. It sends the two hashes with the encrypted blob and withholds both raw credentials. The server stores the supplied hashes directly as the lookup key and verifier, respectively, without hashing them again.
 - Never persist either raw credential on the server, including in logs.
 - On retrieval, the client presents the secret ID and retrieval token. The server hashes the ID to locate the record. An unknown ID does not count as a failed attempt.
-- For a matching record, compare the hash of the presented retrieval token with the stored verifier. A mismatch increments the failure count on that record. Destroy the secret at the threshold defined by the API spec.
+- For a matching record, compare the hash of the presented retrieval token with the stored verifier. A mismatch increments the failure count on that record. Destroy the secret at the deployment-defined threshold.
 - On a match, atomically take and delete the blob so only one request can retrieve it. Return the blob to that request.
+
+## Server API v1
+
+- Use HTTPS POST at `/api/v1/create` and `/api/v1/retrieve`. GET must never consume a record.
+- Use raw binary bodies with `application/octet-stream`. Creation sends the two 32-byte hashes in lookup key then verifier order, followed by any nonempty blob. Retrieval sends the 32-byte ID then the 32-byte retrieval token in the body only. Return the blob unchanged.
+- Deployments set a positive failure threshold and may choose any expiration policy, including no expiration. Neither has a standard default. Creator controls are outside v1. Retrieval attempts must never extend expiry.
+- Only a well-formed mismatch against a live record counts. Atomically destroy the record at the threshold. Return an empty 404 for all mismatches and unavailable records.
+- Reject live duplicates with 409 and preserve the record unchanged. Allow reuse after deletion. One-time retrieval applies per creation.
+- Commit consumption before sending blob bytes. Never restore a record after delivery failure or automatically retry retrieval. No acknowledgment or recovery endpoint.
+- Deployments may set size and rate limits. Return 413 for oversized requests and 429 for rate limiting. Neither affects failure counts. Lower creation limits must preserve retrieval of previously accepted blobs. Deployment-specific discovery is outside v1.
 
 ## Writer padding calculation
 
