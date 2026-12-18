@@ -6,6 +6,7 @@
 - A version byte starts the token, outside the encryption, and it is authenticated as associated data.
 - The v1 version byte is `0x01`. Version `0x00` is reserved and invalid. Readers must reject invalid or unsupported versions before making any request.
 - The MIME type must contain only an ASCII base MIME type (`type/subtype`). Writers must omit MIME parameters and readers must reject parameterized values. UTF-8 is the default encoding for textual content.
+- Writers must reject malformed or parameterized MIME input with an invalid MIME type error, and must not remove parameters. Writers convert valid input to lowercase.
 - Writers must emit lowercase MIME types. Readers must accept any valid capitalization and normalize ASCII letters to lowercase before matching the type or applying the unknown-type fallback.
 - Each MIME component follows RFC 6838 section 4.2 restricted name syntax (1–127 ASCII characters). Keep the two-byte M field.
 - v1 readers recognize only `text/plain` as strict UTF-8 and `application/octet-stream` as raw bytes.
@@ -17,13 +18,15 @@
 - Writers fill padding with zero bytes (`0x00`). Readers impose no padding or minimum envelope size requirement. After authentication and envelope validation, readers return exactly `N` content bytes and discard all remaining bytes without inspecting their values or recalculating the Padmé target.
 - Before encryption, writers must reject padded plaintext envelopes larger than 68,719,476,704 bytes (2^36 − 32), the AES-GCM maximum. Count the prefix, header, content and padding. Exclude the nonce and authentication tag.
 - v1 sets no additional payload size cap beyond the format constraints. Clients and servers may set their own operational limits. Chunked encryption is out of scope for v1.
+- The passphrase must be valid Unicode scalar values. Reject malformed input such as unpaired surrogates. Never substitute U+FFFD. A U+FFFD supplied by the caller is valid.
+- NFC results for unassigned code points can differ between Unicode versions. Document this risk. Do not reject unassigned code points.
 - Writers and readers must normalize the passphrase to Unicode NFC, then encode it as UTF-8 for PBKDF2. Preserve case and all whitespace. Do not trim or case-fold.
 - For nonzero cost levels, passphrases must be 1 to 1,024 bytes inclusive after NFC normalization and UTF-8 encoding. Writers and readers must reject out-of-range inputs and must never truncate passphrases.
 - Writers and readers must reject a passphrase containing U+0000 anywhere before running PBKDF2. This restriction does not apply to secret content.
 - For passphrase protection, derive a 32-byte salt locally from the link key with HKDF-SHA256. Never store or transmit the salt. Run PBKDF2-HMAC-SHA256 once with this salt and the selected iteration count to produce 32 bytes.
 - At cost level 0, use the 32-byte link key alone as input key material. For passphrase protection, append the raw 32-byte PBKDF2 output to the raw link key with no separator (64 bytes total).
 - For every secret, apply HKDF-SHA256 separately to that input key material with labels `once/v1/retrieval` for the retrieval token and `once/v1/encryption` for the AES-256-GCM key. The encryption key stays on the client.
-- The cost level alone indicates whether a passphrase is required. Level 0 means no passphrase. Recognized nonzero levels require a passphrase. The cost level is authenticated as associated data.
+- The cost level alone indicates whether a passphrase is required. Level 0 means no passphrase. Writers must reject a passphrase supplied at level 0 (unexpected passphrase). Readers may ignore it. Recognized nonzero levels require a passphrase. The cost level is authenticated as associated data.
 - The link is host + `/s#` + token, where the token is version, cost level and the 32-byte key (34 bytes total) encoded as 46 unpadded base64url characters.
 - Before any request, readers must reject tokens unless they contain exactly 46 base64url characters (no padding, whitespace or other characters), decode to exactly 34 bytes and match the unpadded base64url re-encoding of those bytes exactly.
 - AES-GCM associated data is exactly the first two bytes of the decoded token, in order: the version byte followed by the cost level byte.
@@ -77,10 +80,11 @@ Use the exact case-sensitive ASCII bytes of each label as HKDF info, with no tra
 ## Server API v1
 
 - Use HTTPS POST at `/api/v1/create` and `/api/v1/retrieve`. GET must never consume a record.
-- Use raw binary bodies with `application/octet-stream`. Creation sends the two 32-byte hashes in lookup key then verifier order, followed by any nonempty blob. Retrieval sends the 32-byte ID then the 32-byte retrieval token in the body only. Return the blob unchanged.
+- Use raw binary bodies with `application/octet-stream`. Compare the media type case-insensitively. Creation sends the two 32-byte hashes in lookup key then verifier order, followed by any nonempty blob. Retrieval sends the 32-byte ID then the 32-byte retrieval token in the body only. Return the blob unchanged.
 - Deployments set a positive failure threshold and may choose any expiration policy, including no expiration. Neither has a standard default. Creator controls are outside v1. Retrieval attempts must never extend expiry.
 - Only a well-formed mismatch against a live record counts. Atomically destroy the record at the threshold. Return an empty 404 for all mismatches and unavailable records.
-- Reject live duplicates with 409 and preserve the record unchanged. Allow reuse after deletion. One-time retrieval applies per creation.
+- A record exists from insertion until the server deletes it, including after expiry. How it deletes is the server's choice. Creation over any existing record returns 409 and preserves the record unchanged. The spec does not define whether a deleted key is accepted again. One-time retrieval applies per creation.
+- A restore or stale replica must never serve a consumed or destroyed record, or lower a failure count. If the server cannot establish this for a restored record, it discards the record. The method is the server's choice.
 - Commit consumption before sending blob bytes. Never restore a record after delivery failure or automatically retry retrieval. No acknowledgment or recovery endpoint.
 - Deployments may set size and rate limits. Return 413 for oversized requests and 429 for rate limiting. Neither affects failure counts. Lower creation limits must preserve retrieval of previously accepted blobs. Deployment-specific discovery is outside v1.
 
@@ -129,5 +133,11 @@ Reference vectors for padded_size, in bytes. The nonce and tag are excluded.
 ## Error handling
 
 - Define language-independent error categories for invalid tokens, unsupported versions, unsupported cost levels, invalid passphrase format, authentication failure, malformed envelopes and oversized payloads. SDKs may use their native error representations.
+- Writer-only categories: unexpected passphrase and invalid MIME type. Both occur before encryption.
 - Readers report the first failure in this order — token encoding, length and canonical form, reserved version 0x00 (invalid token), unsupported nonzero version, unsupported cost level, passphrase format, API retrieval, blob authentication, then envelope validation.
 - Blobs shorter than 28 bytes and failed GCM verification both return authentication failure. Only authenticated plaintext can produce a malformed envelope error.
+
+## Conformance
+
+- Publish machine-readable JSON test vectors in `specs/vectors/v1/`, generated by a reference implementation and checked by a second independent implementation before v1 is frozen. Cover derivation, envelope and padding, token encoding, one negative case per error category and a full create-to-retrieve flow.
+- Spec test tables only check existing rules. Detailed test inputs and extra cases belong in the vectors. Move section 11 of the API spec to the vectors when they exist.
