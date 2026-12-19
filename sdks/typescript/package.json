@@ -14,6 +14,8 @@
     "dist"
   ],
   "scripts": {
+    "vectors": "node scripts/generate-vectors.ts",
+    "vectors:check": "node scripts/generate-vectors.ts --check",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "test": "node --test test/*.test.ts"

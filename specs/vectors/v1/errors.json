@@ -1,0 +1,110 @@
+{
+  "writer": [
+    {
+      "cost": 0,
+      "passphrase": "",
+      "mimeType": "text/plain",
+      "error": "unexpected-passphrase"
+    },
+    {
+      "cost": 0,
+      "mimeType": "text/plain; charset=utf-8",
+      "error": "invalid-mime-type"
+    },
+    {
+      "cost": 0,
+      "mimeType": "-a/b",
+      "error": "invalid-mime-type"
+    }
+  ],
+  "beforeRetrieval": [
+    {
+      "token": "QAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "\u0000",
+      "error": "invalid-token"
+    },
+    {
+      "token": "AQAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw=",
+      "passphrase": "\u0000",
+      "error": "invalid-token"
+    },
+    {
+      "token": " QAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "\u0000",
+      "error": "invalid-token"
+    },
+    {
+      "token": "AgkAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHx",
+      "passphrase": "\u0000",
+      "error": "invalid-token"
+    },
+    {
+      "token": "AAkAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "\u0000",
+      "error": "invalid-token"
+    },
+    {
+      "token": "AgkAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "\u0000",
+      "error": "unsupported-version"
+    },
+    {
+      "token": "AQkAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "\u0000",
+      "error": "unsupported-cost-level"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": null,
+      "error": "invalid-passphrase"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "",
+      "error": "invalid-passphrase"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "a\u0000b",
+      "error": "invalid-passphrase"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": [
+        55296
+      ],
+      "error": "invalid-passphrase"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": [
+        120,
+        56320
+      ],
+      "error": "invalid-passphrase"
+    },
+    {
+      "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "passphrase": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "error": "invalid-passphrase"
+    }
+  ],
+  "afterRetrieval": [
+    {
+      "token": "AQAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "blob": "000000000000000000000000000000000000000000000000000000",
+      "error": "authentication-failure"
+    },
+    {
+      "token": "AQAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "blob": "a0a1a2a3a4a5a6a7a8a9aaab92b5ba395694a7a1bda242950e7d7fb2eb",
+      "error": "authentication-failure"
+    },
+    {
+      "token": "AQAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "blob": "a0a1a2a3a4a5a6a7a8a9aaab92b5ba395694a7a1bda242950e7d7fb2ea",
+      "envelope": "00",
+      "error": "malformed-envelope"
+    }
+  ]
+}
