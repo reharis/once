@@ -15,6 +15,7 @@ content type.
 | [specs/api/v1.md](specs/api/v1.md) | Server API: create and retrieve |
 | [specs/vectors/v1](specs/vectors/v1/README.md) | Test vectors for implementations in any language |
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
+| [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
 
 ## TypeScript SDK
