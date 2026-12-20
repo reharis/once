@@ -33,6 +33,10 @@ unpaired surrogates until validation. Sizes use decimal strings.
   retrieval. A separate second request gets 404 before blob validation.
   `unprotected` is the same secret at cost level 0, without exchanges.
 
+[api-cases.md](api-cases.md) lists request sequences that check a server.
+`servers/node/test/conformance.test.ts` runs them against any server origin.
+Cases that need control of the server are in `server.test.ts` beside it.
+
 From `sdks/typescript`, run `npm run vectors` to regenerate the JSON.
 Run `npm run vectors:check` to compare without writing. Run
 `node --test test/vectors.test.ts` to check the SDK and Node crypto results.

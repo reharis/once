@@ -1,6 +1,6 @@
 # Once Go SDK
 
-This draft implements [client protocol v1](../../specs/protocol/v1.md) and
+This SDK implements [client protocol v1](../../specs/protocol/v1.md) and
 [API v1](../../specs/api/v1.md). Use Go 1.26 or later. The only external
 dependency is golang.org/x/text for Unicode normalization.
 

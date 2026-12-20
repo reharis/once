@@ -2,6 +2,7 @@
   "name": "@reharis/once-sdk",
   "version": "0.0.0",
   "description": "Once client protocol v1 for browsers, Node.js, Deno and Bun",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {

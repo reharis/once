@@ -5,7 +5,8 @@ secret on their device and shares a link. The server stores only an encrypted
 blob and two hashes. It never receives the link key, the passphrase or the
 content type.
 
-**Status: draft.** Protocol v1 is not frozen and the SDK is not published.
+**Status:** protocol v1 and API v1 are stable and frozen. The SDKs are not
+published yet.
 
 ## Contents
 
@@ -55,3 +56,7 @@ define how a service is hosted or who can reach it. Each deployment decides:
 - **Access and network.** Authentication, proxies, TLS setup and regions.
 - **Limits.** Blob size, rate limits, failure threshold and expiration.
 - **Storage.** Any storage that can meet the atomic retrieval rules.
+
+## License
+
+[MIT](LICENSE)
