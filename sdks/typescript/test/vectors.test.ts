@@ -173,8 +173,9 @@ test("fixed seal and create, retrieve, then unavailable", async t => {
   });
   assert.deepEqual(exchanges.map(e => e.response.status), [201, 200, 404]);
   assert.equal(exchanges[1]!.response.body, sealed.blob);
-  const { token } = await client.create(options);
+  const { token, link } = await client.create(options);
   assert.equal(token, sealed.token);
+  assert.equal(link, flow.link);
   const opened = await client.retrieve(token, passphrase);
   assert.deepEqual({ content: hex(opened.content), mimeType: opened.mimeType }, flow.opened);
   await assert.rejects(client.retrieve(token, passphrase), { name: "OnceApiError", status: 404 });

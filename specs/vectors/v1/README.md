@@ -13,7 +13,9 @@ unpaired surrogates until validation. Sizes use decimal strings.
 - **derivation.json** gives inputs `key`, `cost` and `passphrase` for each
   case. Check the remaining fields, including the token in both directions.
   Null intermediates mean the step is skipped. `lookupKey` and `verifier`
-  are the hashes of `secretId` and `retrievalToken`, respectively.
+  are the hashes of `secretId` and `retrievalToken`, respectively. The long
+  run of combining marks detects libraries that apply the Stream-Safe Text
+  Format, which inserts U+034F. Plain NFC does not insert it.
 - **envelope.json** gives unpadded size `n` and expected `padded` size or
   `error`. Test these with arithmetic alone. Encode `content` and `mimeType`
   in each `roundTrip` case. For both `roundTrip` and `decode`, decode

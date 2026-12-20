@@ -66,5 +66,22 @@
     "verifier": "3c3d5aef6307b941643cc2f4ad404ce55b729b6194489f0d5fa182b73a46aeed",
     "tokenBytes": "0101000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
     "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw"
+  },
+  {
+    "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "cost": 1,
+    "passphrase": "ȩ́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́",
+    "iterations": 600000,
+    "normalizedUtf8": "c8a9cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81",
+    "salt": "cc99c2901dbcf30ae062294ba45a0146d171020c34460e264be1af8dc48e0569",
+    "pbkdf2": "6d6434f58b16c43f23e80ddc87021ccddf6a4d20ec6f3634279437a709572710",
+    "ikm": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f6d6434f58b16c43f23e80ddc87021ccddf6a4d20ec6f3634279437a709572710",
+    "secretId": "9b44ee890a6f070f437ee1046b6739e12393559f7505288a4fe0e28519f9570c",
+    "retrievalToken": "2869c1bb6aed90a2150faa7dac0c6924e7fc27ee1d7b82e7d836584faffc42ce",
+    "encryptionKey": "9ed9f452362792730181064d3ab593fcf6d717f897ab0503faf89fb3fed98791",
+    "lookupKey": "df8e0ae601677c110c298af9f89b6a2884ed6d1044b107baf06e6c1aed9368e3",
+    "verifier": "334a8a914d051bcee3f9d929b94195d58519189f0487869e5763bca49c3b3c7c",
+    "tokenBytes": "0101000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "token": "AQEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw"
   }
 ]

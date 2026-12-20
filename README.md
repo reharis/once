@@ -15,6 +15,7 @@ content type.
 | [specs/api/v1.md](specs/api/v1.md) | Server API: create and retrieve |
 | [specs/vectors/v1](specs/vectors/v1/README.md) | Test vectors for implementations in any language |
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
+| [sdks/go](sdks/go) | Go SDK for client protocol v1 and API v1 |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
 
@@ -25,7 +26,7 @@ import { createClient } from "@reharis/once-sdk";
 
 const once = createClient({ origin: "https://once.example" });
 
-const { token } = await once.create({
+const { token, link } = await once.create({
   content: new TextEncoder().encode("hello"),
   mimeType: "text/plain",
   passphrase: "optional",
@@ -35,11 +36,12 @@ const { token } = await once.create({
 const { content, mimeType } = await once.retrieve(token, "optional");
 ```
 
-The share link is the deployment origin, then `/s#`, then the token. The
-application builds and reads the link. The SDK does not.
+`link` is the deployment origin, then `/s#`, then the token. Use the link or
+the token, whichever suits your application. `retrieve` takes the token.
 
 To use your own transport, call `seal` and `prepareRetrieval` directly. They
-do the cryptography and make no requests.
+do the cryptography and make no requests. They do not know the origin, so
+`seal` returns only the token.
 
 ## What a deployment decides
 

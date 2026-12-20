@@ -32,6 +32,7 @@
 - AES-GCM associated data is exactly the first two bytes of the decoded token, in order: the version byte followed by the cost level byte.
 - The secret ID is the 32-byte output of HKDF-SHA256 using the link key and the `once/v1/id` label. The link carries no separate ID.
 - The spec defines the token, not the domain.
+- After successful creation, SDKs return both the token and the link. The application chooses which one to use. Operations that only seal and do not know the origin return the token.
 - The nonce is 12 random bytes, stored in the blob.
 - The stored blob is the 12-byte nonce followed by the ciphertext and the full 128-bit (16-byte) AES-GCM authentication tag. Writers produce at least 284 bytes (12 + 256 + 16). Readers must not use this as a minimum for acceptance.
 - Readers reject unsupported versions and cost levels before requesting retrieval.
@@ -86,6 +87,7 @@ Use the exact case-sensitive ASCII bytes of each label as HKDF info, with no tra
 - A record exists from insertion until the server deletes it, including after expiry. How it deletes is the server's choice. Creation over any existing record returns 409 and preserves the record unchanged. The spec does not define whether a deleted key is accepted again. One-time retrieval applies per creation.
 - A restore or stale replica must never serve a consumed or destroyed record, or lower a failure count. If the server cannot establish this for a restored record, it discards the record. The method is the server's choice.
 - Commit consumption before sending blob bytes. Never restore a record after delivery failure or automatically retry retrieval. No acknowledgment or recovery endpoint.
+- The status code alone decides the result. A 201 confirms creation and clients ignore its body. After a 200, clients ignore wrong response headers and let blob authentication decide. If no status arrives or a 200 body is incomplete, clients report an unknown outcome, separately from an HTTP error status, and never retry.
 - Deployments may set size and rate limits. Return 413 for oversized requests and 429 for rate limiting. Neither affects failure counts. Lower creation limits must preserve retrieval of previously accepted blobs. Deployment-specific discovery is outside v1.
 
 ## Writer padding calculation

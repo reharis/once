@@ -13,8 +13,15 @@ export interface RequestOptions {
   readonly signal?: AbortSignal | undefined;
 }
 
+/** Both values contain the link key. Share either one, but keep both out of logs. */
+export interface CreatedSecret {
+  readonly token: string;
+  /** The service origin, then `/s#`, then the token. */
+  readonly link: string;
+}
+
 export interface Client {
-  create(options: SealOptions, request?: RequestOptions): Promise<{ readonly token: string }>;
+  create(options: SealOptions, request?: RequestOptions): Promise<CreatedSecret>;
   retrieve(token: string, passphrase?: string, request?: RequestOptions): Promise<OpenedContent>;
 }
 
@@ -75,7 +82,7 @@ export function createClient(options: ClientOptions): Client {
       body.set(verifier, 32);
       body.set(blob, 64);
       await post("create", body.buffer, signal);
-      return { token };
+      return { token, link: `${origin}/s#${token}` };
     },
 
     async retrieve(token, passphrase, { signal } = {}) {

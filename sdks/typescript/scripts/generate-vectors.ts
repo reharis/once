@@ -57,6 +57,8 @@ const plain = await derivation();
 const protectedCase = await derivation(" Cafe\u0301 🔑\t");
 emit("derivation.json", [
   plain, protectedCase, await derivation(" Café 🔑\t"), await derivation(" \t\n"),
+  // Some libraries insert U+034F into long runs of combining marks. NFC does not.
+  await derivation("e" + "\u0301".repeat(40) + "\u0327"),
 ]);
 
 const content = hex(Buffer.from("\uFEFF hello\r\n\0"));

@@ -93,8 +93,8 @@ test("exact wire bytes and fetch policy, then 404 after consumption", async (t) 
     },
   });
   const result = await client.create(secret);
-  assert.deepEqual(Object.keys(result), ["token"]);
   const { token } = result;
+  assert.deepEqual(result, { token, link: `${origin}/s#${token}` });
   assert.deepEqual(await client.retrieve(token), secret);
   await assert.rejects(client.retrieve(token), { status: 404, code: "not-found" });
   assert.equal(count(), 3);
