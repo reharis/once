@@ -31,13 +31,10 @@ tag, so a normal install does not select it.
    gh workflow run release.yml -f sdk=go -f version=0.1.0
    ```
 
-5. For TypeScript, approve the staged package on npmjs.com, or run
-   `npm stage list @reharis/once-sdk` and `npm stage approve <id>`. npm asks
-   for two-factor authentication.
-
 The [workflow](.github/workflows/release.yml) runs all SDK tests first. Then
 it publishes, creates the tag and creates the GitHub release. Do not create
-release tags by hand.
+release tags by hand. npm checks each new version, so it can take some time
+to appear.
 
 Never move or reuse a released tag. npm and the Go module proxy keep each
 version permanently. To fix a bad release, publish a new patch version. Then
@@ -49,7 +46,7 @@ npm accepts a trusted publisher only for a package that exists. Publish a
 release candidate by hand with `--tag next`. Then connect the workflow:
 
 ```sh
-npm trust github @reharis/once-sdk --repo reharis/once --file release.yml --allow-stage-publish
+npm trust github @reharis/once-sdk --repo reharis/once --file release.yml --allow-publish
 ```
 
 Complete the first release from the workflow within 2 days, or npm drops the

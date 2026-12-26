@@ -79,12 +79,12 @@ jobs:
           node-version: 26
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - name: Stage on npm
+      - name: Publish to npm
         if: inputs.sdk == 'typescript'
         run: |
           dist_tag=latest
           if [[ "$VERSION" == *-* ]]; then dist_tag=next; fi
-          npm stage publish "./release/reharis-once-sdk-$VERSION.tgz" --tag "$dist_tag"
+          npm publish "./release/reharis-once-sdk-$VERSION.tgz" --tag "$dist_tag"
       - name: Tag and create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
