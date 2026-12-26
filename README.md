@@ -7,8 +7,8 @@ content type.
 
 Use it at [once.reharis.com](https://once.reharis.com).
 
-**Status:** protocol v1 and API v1 are stable and frozen. The SDKs are not
-published yet.
+**Status:** protocol v1 and API v1 are stable and frozen. The SDKs are at
+0.x, so their function names and types can still change.
 
 ## Self-host on Cloudflare
 
@@ -48,6 +48,16 @@ a seven-day lifetime. The link format and retrieval API are unchanged.
 | [servers/cloudflare](servers/cloudflare) | Cloudflare Worker, D1 migrations and self-hosting guide |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
+| [RELEASING.md](RELEASING.md) | SDK versions, tags and release steps |
+
+## Install an SDK
+
+```sh
+npm install @reharis/once-sdk
+go get github.com/reharis/once/sdks/go
+```
+
+See the [Go examples](sdks/go/README.md).
 
 ## TypeScript SDK
 

@@ -4,6 +4,10 @@ This SDK implements [client protocol v1](../../specs/protocol/v1.md) and
 [API v1](../../specs/api/v1.md). Use Go 1.26 or later. The only external
 dependency is golang.org/x/text for Unicode normalization.
 
+```sh
+go get github.com/reharis/once/sdks/go
+```
+
 Import `github.com/reharis/once/sdks/go` as `once`. In a function with
 a context `ctx` and a separately supplied string `password`:
 

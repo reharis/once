@@ -1,0 +1,78 @@
+name: SDKs
+
+on:
+  pull_request:
+    paths: [sdks/**, specs/**, servers/node/**, .github/workflows/**]
+  push:
+    branches: [main]
+    paths: [sdks/**, specs/**, servers/node/**, .github/workflows/**]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run vectors:check
+      - run: npm test
+      - name: Install the packed package and use it
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          node ../../servers/node/src/main.ts &
+          mkdir "$RUNNER_TEMP/app"
+          cp scripts/smoke.mjs "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm install ../reharis-once-sdk-*.tgz
+          node smoke.mjs http://127.0.0.1:8080
+
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.26", stable]
+    defaults:
+      run:
+        working-directory: sdks/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go mod tidy -diff
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - name: Test against the reference server
+        run: |
+          ONCE_PORT=38762 node ../../servers/node/src/main.ts &
+          sleep 2
+          ONCE_TEST_PORT=38762 go test -count=1 ./...
