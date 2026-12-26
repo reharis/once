@@ -1,0 +1,15 @@
+{
+  "name": "once-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "npm run build && node serve.js",
+    "test": "npm run build && node --test test.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

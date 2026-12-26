@@ -18,6 +18,7 @@ published yet.
 | [specs/vectors/v1](specs/vectors/v1/README.md) | Test vectors for implementations in any language |
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
 | [sdks/go](sdks/go) | Go SDK for client protocol v1 and API v1 |
+| [web](web) | Browser interface and local demo |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
 
