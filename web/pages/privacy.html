@@ -1,12 +1,20 @@
-<p class="draft">Draft</p>
-<p>This notice describes the Once web interface, the Cloudflare deployment and the local demo.</p>
-<h2>What stays in your browser</h2>
-<p>The browser handles your text, link key and optional passphrase. The app uses no analytics, advertising scripts, cookies or browser storage for secrets. Your browser history and clipboard may still contain links or copied text.</p>
-<h2>What the server receives</h2>
-<p>When you create a link, the server stores encrypted data and two hashes used to find the record and check access. It also stores the expiration time and tracks failed attempts. When you reveal the secret, the browser sends two retrieval credentials for verification.</p>
-<p>Cloudflare processes network details such as your IP address and browser headers. The Worker uses the IP address to limit requests. The local demo runs on your device.</p>
+<p class="updated">Last updated December 27, 2026</p>
+<p>This policy covers once.reharis.com. Muhammad Haris runs Once and is responsible for the data described here. Once has no accounts, ads or analytics, and it sets no cookies.</p>
+<h2>What stays on your device</h2>
+<p>Your text, link key and passphrase never reach the server. Your browser encrypts and decrypts the text. Your browser history and clipboard may still contain links or copied text.</p>
+<h2>What Once stores</h2>
+<p>When you create a link, the server stores the encrypted text, two hashes used to find the record and check access, the expiration time and the number of failed attempts. When you reveal a secret, your browser sends two retrieval credentials. The server checks them and doesn’t store them.</p>
+<h2>Network data</h2>
+<p>Once runs on Cloudflare. Like any web host, Cloudflare processes your IP address, browser headers and details of each request to deliver the site and protect it from abuse. Your browser may also send Cloudflare a report if a connection to the site fails. Cloudflare may process this data outside your country. See the <a href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare privacy policy</a>.</p>
+<p>Once uses your IP address to limit how many requests you can send. It doesn’t save the address with your secret, and request logging is off in the Once server.</p>
 <h2>How long data stays</h2>
-<p>Secrets expire after the period you choose, from 1 hour to 7 days. A successful retrieval or three incorrect passphrase attempts end access sooner. The server checks expiration on every retrieval and periodically removes expired records.</p>
-<p>The local demo keeps records in memory and loses them on restart. Cloudflare D1 keeps database history after deletion. Its <a href="https://developers.cloudflare.com/d1/reference/time-travel/" rel="noreferrer">recovery window</a> is 7 days on the free plan and 30 days on the paid plan. This history can include encrypted records. Once does not restore secrets from backups.</p>
-<h2>External sites and questions</h2>
-<p>Documentation opens GitHub. That site applies its own privacy policy. For privacy questions, email <a href="mailto:hi@reharis.com">hi@reharis.com</a>. Your email includes your address and message. Leave out secrets and links.</p>
+<p>A secret stays available for the time you choose, from 1 hour to 7 days. The first successful reveal or three wrong passphrase attempts delete it sooner. Expired secrets stop working immediately, and a regular cleanup deletes them.</p>
+<p>Cloudflare keeps a <a href="https://developers.cloudflare.com/d1/reference/time-travel/" rel="noreferrer">history of the database</a> for 7 days. During that time, the history can still contain a deleted record in its encrypted form. We don’t use it to restore secrets.</p>
+<h2>How data is used</h2>
+<p>Data is used only to run Once, keep it secure and answer your messages. It is never sold or used for advertising. It is shared only with the providers that run the service, or when the law requires it.</p>
+<h2>When you email us</h2>
+<p>We keep your address and message only as long as needed to help you and follow up. You can ask us to delete them. Leave secrets and links out of email.</p>
+<h2>Your choices</h2>
+<p>Depending on where you live, you may have the right to see, correct or delete your personal data, or to complain to a data protection authority. Email <a href="mailto:hi@reharis.com">hi@reharis.com</a> to make a request. We can’t tell who created a secret or read it, so we usually can’t find a secret for you. To delete one early, open its link and reveal it.</p>
+<h2>Changes</h2>
+<p>If this policy changes, we’ll update this page and the date at the top. Links to other sites, such as GitHub, follow the policies of those sites.</p>

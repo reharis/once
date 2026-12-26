@@ -9,10 +9,11 @@
 
 <h2>What happens on reveal?</h2>
 <p>The server checks the retrieval credentials against the hashes it stored. Only one request can take the encrypted data. The server removes the record before sending the response. If the response never arrives, the secret can be lost.</p>
-<p>The server enforces the expiration time you select, even if no one opens the link. Deletion prevents another retrieval. Encrypted records may remain in <a href="/privacy">database history</a>.</p>
+<p>The server enforces the expiration time you select, even if no one opens the link. Deletion prevents another retrieval. An encrypted copy can remain in the <a href="/privacy">database history</a> for up to 7 days after deletion.</p>
 
 <h2>What you still need to trust</h2>
 <p>The page code, your browser and your device can access the text. A compromised site or browser extension could read it. Browser history, chat logs and clipboards may retain the link. If you accidentally share a password or API key, change or revoke it at its source.</p>
+<p>The <a href="https://github.com/reharis/once" rel="noreferrer">source code and protocol</a> are public, so you can check how Once works or run your own server.</p>
 
 <h2>Found a security issue?</h2>
 <p>Email <a href="mailto:security@reharis.com">security@reharis.com</a> privately. Use sample text when describing the problem.</p>

@@ -97,7 +97,7 @@ header a:hover, footer a:hover { color: white }
 .learn h2:first-child { margin-top: 0 }
 .article h2 { margin: 40px 0 10px; font-size: 24px; font-weight: 600; line-height: 1.25 }
 .article p, .learn p { margin: 0 0 16px }
-.draft { color: #aaa; font-size: 15px }
+.updated { color: #aaa; font-size: 15px }
 ol { padding-left: 1.4em }
 li { margin-bottom: 16px; padding-left: .4em }
 li::marker { color: #999 }

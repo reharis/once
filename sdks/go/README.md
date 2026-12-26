@@ -32,9 +32,9 @@ which is the exact link fragment after `#`. Seal does not know the origin, so
 it returns only the token. Never log the link, request
 bodies, passphrase, or SDK values containing credentials.
 
-`Protection.Cost` is now a `*byte`. Omit it to select cost one with a
-passphrase or cost zero without one. To set the cost explicitly, replace
-`Cost: 1` with `Cost: new(byte(1))`. During creation, `Cost: new(byte(0))`
+`Protection.Cost` is a `*byte`. Omit it to select cost one with a
+passphrase or cost zero without one. To set the cost explicitly, use
+`Cost: new(byte(1))`. During creation, `Cost: new(byte(0))`
 rejects any supplied passphrase. Cost one requires a valid, nonempty passphrase.
 
 Use `required, err := once.RequiresPassphrase(token)` to validate the token

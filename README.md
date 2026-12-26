@@ -5,6 +5,8 @@ secret on their device and shares a link. The server stores only an encrypted
 blob and two hashes. It never receives the link key, the passphrase or the
 content type.
 
+Use it at [once.reharis.com](https://once.reharis.com).
+
 **Status:** protocol v1 and API v1 are stable and frozen. The SDKs are not
 published yet.
 
@@ -81,7 +83,7 @@ The tests start isolated local servers.
 - The default retrieval limit is 1 MiB of encrypted data. For larger records,
   set `maxBlobBytes` in TypeScript or pass a second argument to Go's
   `NewClient` **before retrieval**. A limit error can consume the only copy.
-- Go callers can omit `Protection.Cost`. Explicit costs now use a pointer.
+- Go callers can omit `Protection.Cost`. Explicit costs use a pointer.
   See the [Go examples](sdks/go/README.md).
 - The TypeScript client uses raw HTTP when Node's built-in request API is
   available. Browsers and callers that supply `fetch` use Fetch. It can hide
