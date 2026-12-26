@@ -59,6 +59,12 @@ test("create and reveal plain text with and without a passphrase", async t => {
   retrieves = 0;
   const message = "  <script>alert(1)</script>\n🔒 ";
   await page.fill("textarea", message);
+  await page.click("#help");
+  await page.waitForFunction(() => {
+    const top = document.querySelector("#about").getBoundingClientRect().top;
+    return top >= 0 && top < 100;
+  });
+  assert.equal(await page.inputValue("textarea"), message);
   assert.equal(await page.isVisible("#size"), false);
   const url = await link();
   assert.match(await page.textContent("#lifetime"), /7 days/);
@@ -76,6 +82,10 @@ test("create and reveal plain text with and without a passphrase", async t => {
   await page.waitForSelector("pre");
   assert.equal(await page.textContent("pre"), message);
   assert.equal(await page.textContent("#copy"), "Copy secret");
+  const [guide] = await Promise.all([page.waitForEvent("popup"), page.click("#help")]);
+  await guide.waitForURL(origin + "/#about");
+  await guide.close();
+  assert.equal(await page.textContent("pre"), message);
   assert.equal(await page.textContent("#intro"), "The server has deleted its copy. Save yours before leaving.");
   assert.equal(retrieves, 1);
   await page.goto(url);

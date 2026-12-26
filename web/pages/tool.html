@@ -2,7 +2,7 @@
   <canvas aria-hidden="true"></canvas>
   <header>
     <a href="/"><img src="/once.svg" width="108" height="26" alt="Once"></a>
-    <button id="help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v.5M12 17h.01"/></svg>How it works</button>
+    <a id="help" href="/#about"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v.5M12 17h.01"/></svg>How it works</a>
   </header>
   <main>
     <h1 tabindex="-1">Share a secret</h1>
@@ -53,13 +53,3 @@
     <aside><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>Encrypted on your device</aside>
   </main>
   </div>
-  <dialog aria-labelledby="guide">
-    <button id="close" aria-label="Close">×</button>
-    <h2 id="guide">How it works</h2>
-    <h3>1. Create a link</h3>
-    Your browser encrypts your secret on this device. The key stays in the link after #. Choose how long the link stays available, up to 7 days.
-    <h3>2. Share it privately</h3>
-    Send the link only to the recipient. If you require a passphrase, send it separately.
-    <h3>3. Reveal once</h3>
-    Opening the link does not reveal the secret. When you select Reveal secret, the server deletes its copy before sending it. If the connection fails, you may lose the secret. Save a copy before leaving.
-  </dialog>

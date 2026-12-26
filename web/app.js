@@ -28,14 +28,15 @@ function writer(ttl) {
   });
 }
 
-$("#help").onclick = () => $("dialog").showModal();
-$("#close").onclick = () => $("dialog").close();
 window.onpagehide = () => {
   form.reset();
   $("pre").textContent = "";
   $("#copy").onclick = null;
 };
-if (receiving) window.onhashchange = () => location.reload();
+if (receiving) {
+  window.onhashchange = () => location.reload();
+  $("#help").target = "_blank"; // Keep the secret on screen.
+}
 window.onpageshow = event => {
   if (event.persisted) location.reload();
 };
