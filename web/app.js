@@ -8,7 +8,7 @@ const lock = $("input[type=checkbox]");
 const password = $("input[type=password]");
 const error = $("#error");
 const action = $("#action");
-const receiving = location.pathname === "/s";
+const receiving = location.pathname === "/s" || location.pathname === "/s.html";
 const token = location.hash.slice(1);
 // Leave room for the envelope, padding, nonce and tag under the SDK's 1 MiB limit.
 const maxBytes = 1000 * 1024;
@@ -23,7 +23,7 @@ window.onpagehide = () => {
   $("pre").textContent = "";
   $("#copy").onclick = null;
 };
-window.onhashchange = () => location.reload();
+if (receiving) window.onhashchange = () => location.reload();
 window.onpageshow = event => {
   if (event.persisted) location.reload();
 };
@@ -36,7 +36,7 @@ function heading(title, description) {
 
 function updateSize() {
   const bytes = encode.encode(text.value).length;
-  $("#size").textContent = Math.ceil(bytes / 1024) + " / 1000 KiB";
+  $("#size").textContent = bytes >= maxBytes * 0.9 ? Math.ceil(bytes / 1024) + " / 1000 KiB" : "";
   error.textContent = bytes > maxBytes ? "Shorten your text to 1,000 KiB or less." : "";
   return bytes;
 }
@@ -85,32 +85,32 @@ async function create(passphrase) {
     passphrase,
   });
   showResult("Your link is ready", passphrase
-    ? "Share this link privately. Send the passphrase separately."
-    : "Anyone with this link can reveal the secret once.", link);
+    ? "Anyone with this link and the passphrase can reveal your secret once. Send the passphrase separately."
+    : "Anyone with this link can reveal your secret once.", link);
 }
 
 async function reveal(passphrase) {
   const { content, mimeType } = await client.retrieve(token, passphrase);
   history.replaceState(null, "", "/s");
   if (mimeType !== "text/plain") {
-    showResult("Unsupported content", "This link has been used. Ask the sender to share the secret again as plain text.");
+    showResult("Unsupported content", "This secret isn’t plain text. The link has been used. Ask the sender to share the secret again as plain text.");
     return;
   }
-  showResult("Secret revealed", "The link is used. Save your copy before leaving this page.",
+  showResult("Here’s your secret", "The server has deleted its copy. Save yours before leaving.",
     new TextDecoder("utf-8", { ignoreBOM: true }).decode(content));
 }
 
 function failure(err) {
-  if (err.code === "invalid-passphrase") return "Use a passphrase of 1 to 1024 UTF-8 bytes without null characters.";
-  if (err.code === "rate-limited") return "Too many requests. Wait before trying again.";
-  if (err.code === "payload-too-large") return "This secret exceeds the server’s size limit.";
+  if (err.code === "invalid-passphrase") return "Use up to 1,024 bytes for the passphrase. Remove any null characters.";
+  if (err.code === "rate-limited") return "Too many requests. Wait a moment and try again.";
+  if (err.code === "payload-too-large") return "This secret is too large for the server. Shorten it and try again.";
   if (err.code === "not-found") return protectedLink
-    ? "Wrong passphrase or unavailable secret. Repeated wrong attempts can destroy it."
-    : "This secret is unavailable. It may have expired or already been revealed.";
+    ? "Wrong passphrase or secret unavailable. Check with the sender before trying again. Too many wrong attempts can delete the secret."
+    : "This secret is unavailable. The link may have expired or been used. Ask the sender for a new link.";
   if (err instanceof OnceLimitError || ["authentication-failure", "malformed-envelope"].includes(err.code))
     return "The secret was retrieved but could not be opened. Ask the sender for a new link.";
-  return receiving ? "Could not confirm retrieval. The secret may already be gone."
-    : "Could not confirm creation. The server may have received the encrypted secret.";
+  return receiving ? "We couldn’t open the secret. The link may have been used. Ask the sender for a new link."
+    : "We couldn’t confirm that the link was created. The server may have saved the encrypted secret. Try creating a new link.";
 }
 
 form.onsubmit = async event => {
@@ -151,8 +151,11 @@ function start() {
       showResult("Invalid link", "Ask the sender for the complete Once link.");
       return;
     }
-    heading("A secret for you", "This page only displays plain text. Revealing any secret uses the link, even if the content cannot be displayed.");
-    $("#editor").hidden = $("#lock").hidden = $("#chain").hidden = true;
+    heading("Someone shared a secret with you", "You can reveal it only once. Make sure you’re ready.");
+    $("#warning").hidden = false;
+    $(".primary").setAttribute("aria-describedby", "warning");
+    $("#editor").hidden = $("#lock").hidden = true;
+    $("#chain").setAttribute("hidden", "");
     $("#password").hidden = !protectedLink;
     action.textContent = "Reveal secret";
   } else {

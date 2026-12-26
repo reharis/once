@@ -21,7 +21,7 @@ export function demo() {
     res.setHeader("Content-Security-Policy", "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
     const path = req.url.split("?")[0];
     if (path.startsWith("/api/")) return api.emit("request", req, res);
-    const key = path === "/" || path === "/s" ? "/index.html" : path;
+    const key = path === "/" ? "/index.html" : files.has(path + ".html") ? path + ".html" : path;
     if (!files.has(key)) return res.writeHead(404).end();
     res.setHeader("Content-Type", types[extname(key)]);
     res.end(files.get(key));

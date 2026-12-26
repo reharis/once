@@ -14,7 +14,7 @@ function draw() {
     for (let i = -26; i <= 26; i++) {
       const angle = 7 * t - 0.55 + i * .045;
       const y = h * (.51 + .18 * Math.sin(angle)) + i * 9;
-      ctx.globalAlpha = .35 * fade * (1 - Math.abs(i) / 27);
+      ctx.globalAlpha = .21 * fade * (1 - Math.abs(i) / 27);
       ctx.beginPath();
       ctx.arc(x, y, 1.1, 0, 2 * Math.PI);
       ctx.fill();

@@ -25,9 +25,19 @@ test("create and reveal plain text with and without a passphrase", async t => {
   };
   await page.goto(origin);
   await page.waitForSelector("textarea");
+  const secret = page.getByRole("textbox", { name: "Secret text" });
+  assert.equal(await secret.getAttribute("placeholder"), "Type or paste your secret…");
+  assert.equal(await page.isVisible("#size"), false);
+  await secret.evaluate(field => {
+    field.value = "é".repeat(900 * 512);
+    field.dispatchEvent(new Event("input"));
+  });
+  assert.equal(await page.textContent("#size"), "900 / 1000 KiB");
   const message = "  <script>alert(1)</script>\n🔒 ";
   await page.fill("textarea", message);
+  assert.equal(await page.isVisible("#size"), false);
   const url = await link();
+  assert.equal(await page.textContent("#intro"), "Anyone with this link can reveal your secret once.");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.click("#copy");
   await page.getByText("Copied", { exact: true }).waitFor();
@@ -35,9 +45,13 @@ test("create and reveal plain text with and without a passphrase", async t => {
   await page.goto(url);
   await page.waitForSelector("#action");
   assert.equal(retrieves, 0);
+  assert.equal(await page.getAttribute('meta[name="robots"]', "content"), "noindex, nofollow");
+  assert.equal(await page.locator("#faq").count(), 0);
   await page.click("#action");
   await page.waitForSelector("pre");
   assert.equal(await page.textContent("pre"), message);
+  assert.equal(await page.textContent("#copy"), "Copy secret");
+  assert.equal(await page.textContent("#intro"), "The server has deleted its copy. Save yours before leaving.");
   assert.equal(retrieves, 1);
   await page.goto(url);
   await page.click("#action");
@@ -51,8 +65,16 @@ test("create and reveal plain text with and without a passphrase", async t => {
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.fill("textarea", message);
   await page.check("input[type=checkbox]");
+  assert.ok(await page.isVisible("#passphrase-note"));
   await page.fill("input[type=password]", "sample");
-  await page.goto(await link());
+  const protectedUrl = await link();
+  assert.match(await page.textContent("#intro"), /Send the passphrase separately/);
+  await page.goto(protectedUrl);
+  const reveal = page.getByRole("button", { name: "Reveal secret" });
+  assert.equal(await reveal.getAttribute("aria-describedby"), "warning");
+  assert.ok(await page.isVisible("#warning"));
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.ok(await page.isVisible("#passphrase-note"));
   await page.fill("input[type=password]", "wrong");
   await page.click("#action");
   await page.waitForSelector("#error");
@@ -71,4 +93,33 @@ test("create and reveal plain text with and without a passphrase", async t => {
   await page.getByText("Unsupported content").waitFor();
   assert.equal(await page.isVisible("pre"), false);
   assert.equal(await page.isVisible("#copy"), false);
+});
+
+test("homepage, FAQ and footer pages work without scripts on mobile", async t => {
+  const server = demo().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
+  page.setDefaultTimeout(5000);
+  const titles = new Set();
+  for (const path of ["/", "/security", "/privacy", "/terms", "/contact"]) {
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 200);
+    titles.add(await page.title());
+    assert.ok(await page.getAttribute('meta[name="description"]', "content"));
+    assert.equal(await page.getAttribute("footer a:last-child", "href"), "https://github.com/reharis/once");
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), path);
+    if (path === "/") {
+      assert.equal(await page.locator("details").count(), 7);
+      await page.locator("summary").first().click();
+      assert.ok(await page.isVisible("details[open] p"));
+    }
+  }
+  assert.equal(titles.size, 5);
+  for (const mailbox of ["hi", "security"]) {
+    assert.ok(await page.isVisible(`a[href="mailto:${mailbox}@reharis.com"]`));
+  }
 });

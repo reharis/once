@@ -1,0 +1,52 @@
+<div class="tool">
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <a href="/"><img src="/once.svg" width="108" height="26" alt="Once"></a>
+    <button id="help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v.5M12 17h.01"/></svg>How it works</button>
+  </header>
+  <main>
+    <h1 tabindex="-1">Share a secret</h1>
+    <p id="intro">Send encrypted text that can be revealed only once.</p>
+    <noscript>Enable JavaScript to encrypt and open secrets on this device.</noscript>
+    <form autocomplete="off" hidden>
+      <fieldset>
+        <section id="editor">
+          <textarea id="secret" aria-label="Secret text" aria-describedby="size" spellcheck="false" autocapitalize="off" placeholder="Type or paste your secret…"></textarea>
+          <div id="size" role="status"></div>
+        </section>
+        <p id="warning" hidden>This page only displays plain text. Revealing anything else uses the link without showing the secret.</p>
+        <label id="lock">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          Require a passphrase
+          <input type="checkbox" role="switch">
+        </label>
+        <div id="password" hidden>
+          <label for="passphrase">Passphrase</label>
+          <input id="passphrase" type="password" aria-describedby="passphrase-note" autocomplete="new-password" placeholder="Enter passphrase">
+          <small id="passphrase-note">Once never sends your passphrase to the server.</small>
+        </div>
+        <button class="primary">
+          <svg id="chain" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></svg>
+          <span id="action">Create link</span>
+        </button>
+      </fieldset>
+    </form>
+    <section id="result" hidden>
+      <pre tabindex="0" hidden></pre>
+      <button id="copy" class="primary" hidden>Copy link</button>
+      <a href="/" class="again">Share another secret</a>
+    </section>
+    <p id="error" role="alert"></p>
+    <aside><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>Encrypted on your device</aside>
+  </main>
+  </div>
+  <dialog aria-labelledby="guide">
+    <button id="close" aria-label="Close">×</button>
+    <h2 id="guide">How it works</h2>
+    <h3>1. Create a link</h3>
+    Your browser encrypts your secret on this device. The key stays in the link after #. The server stores encrypted data and two hashes.
+    <h3>2. Share it privately</h3>
+    Send the link only to the recipient. If you require a passphrase, send it separately.
+    <h3>3. Reveal once</h3>
+    Opening the link does not reveal the secret. When you select Reveal secret, the server deletes its copy before sending it. If the connection fails, you may lose the secret. Save a copy before leaving.
+  </dialog>

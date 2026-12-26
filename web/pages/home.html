@@ -1,0 +1,47 @@
+<section class="learn" aria-labelledby="about">
+  <div>
+    <h2 id="about">Share secrets securely with one-time links</h2>
+    <p>Need to send a temporary password or an API key? Share a link instead of leaving the secret in a chat or email. Once encrypts your text on your device. After one successful retrieval, the link stops working.</p>
+
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Create a link.</strong> Enter your text and choose whether to require a passphrase.</li>
+      <li><strong>Send it privately.</strong> Share the link with the recipient. If you set a passphrase, send it through a different channel.</li>
+      <li><strong>Reveal once.</strong> The recipient selects Reveal secret. The server removes its copy before sending the encrypted text. The recipient’s browser decrypts it.</li>
+    </ol>
+
+    <h2>Why use Once?</h2>
+    <p>Your browser never sends the original text, link key or passphrase to the server. A passphrase adds protection if someone forwards the link by mistake. Once the recipient reveals the text, even someone with both the link and the passphrase can’t retrieve it again.</p>
+    <a href="/security">Explore how Once protects your text →</a>
+
+    <h2 id="faq">Frequently asked questions</h2>
+    <details>
+      <summary>Can Once read my secrets?</summary>
+      <p>The server can’t decrypt a secret with the data it stores. The browser handles the text and the key, so you still need to trust the page and the device you use.</p>
+    </details>
+    <details>
+      <summary>Does opening the link use it?</summary>
+      <p>No. Loading the page leaves the secret available. Select Reveal secret only when you’re ready to save it.</p>
+    </details>
+    <details>
+      <summary>Can I recover a deleted secret?</summary>
+      <p>No. Ask the sender for a new link. If the connection breaks during retrieval, the server may already have deleted its copy.</p>
+    </details>
+    <details>
+      <summary>How long does a secret last?</summary>
+      <p>In this local demo, secrets have no time limit. They disappear after a successful retrieval, three incorrect passphrase attempts, or a server restart.</p>
+    </details>
+    <details>
+      <summary>Does Once send my passphrase to the server?</summary>
+      <p>No. Your browser uses the passphrase on your device when you create or reveal a secret. The passphrase is never part of the link or sent to the server.</p>
+    </details>
+    <details>
+      <summary>What if I forget the passphrase?</summary>
+      <p>Once can’t reset it. Check with the sender before guessing. Repeated wrong attempts can delete the secret.</p>
+    </details>
+    <details>
+      <summary>Can the recipient save my secret?</summary>
+      <p>Yes. Anyone who reveals the text can copy it or take a screenshot. Share the link only with someone you trust.</p>
+    </details>
+  </div>
+</section>
