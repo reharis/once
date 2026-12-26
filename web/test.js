@@ -150,6 +150,8 @@ test("homepage, FAQ and footer pages work without scripts on mobile", async t =>
     assert.equal(await page.getAttribute("footer a:last-child", "href"), "https://github.com/reharis/once");
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), path);
     if (path === "/") {
+      assert.ok(await page.isVisible("#open-source"));
+      assert.equal(await page.locator('.learn a[href^="https://github.com/reharis/once"]').count(), 4);
       assert.equal(await page.locator("details").count(), 7);
       await page.locator("summary").first().click();
       assert.ok(await page.isVisible("details[open] p"));
