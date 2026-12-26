@@ -26,7 +26,7 @@ export class OnceApiError extends Error {
   /** Delay in seconds. Never replay a request automatically. */
   readonly retryAfterSeconds: number | undefined;
 
-  constructor(response: Response | null, options?: ErrorOptions) {
+  constructor(response: Pick<Response, "status" | "headers"> | null, options?: ErrorOptions) {
     const status = response?.status ?? null;
     super(status === null ? "Once request outcome unknown" : `Once API returned HTTP ${status}`, options);
     this.status = status;

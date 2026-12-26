@@ -1,15 +1,19 @@
-import { OnceApiError } from "./api-error.ts";
+import { serviceOrigin } from "./origin.ts";
+import { post } from "./transport.ts";
 import type { OpenedContent } from "./envelope.ts";
 import { prepareRetrieval } from "./open.ts";
 import { seal, type SealOptions } from "./seal.ts";
 
 export interface ClientOptions {
   readonly origin: string;
+  /** Maximum retrieval size in blob bytes. Defaults to 1 MiB. */
+  readonly maxBlobBytes?: number;
+  /** Overrides the default transport, including raw HTTP on Node. */
   readonly fetch?: typeof globalThis.fetch | undefined;
 }
 
 export interface RequestOptions {
-  /** Before fetch, abort rejects with the signal reason. During transport the outcome is unknown. */
+  /** Before dispatch, abort rejects with the signal reason. During transport the outcome is unknown. */
   readonly signal?: AbortSignal | undefined;
 }
 
@@ -25,53 +29,11 @@ export interface Client {
   retrieve(token: string, passphrase?: string, request?: RequestOptions): Promise<OpenedContent>;
 }
 
-function serviceOrigin(value: string): string {
-  // Reject paths and empty delimiters before URL normalization can hide them.
-  const https = /^https:\/\/[^\s\\/?#@]+\/?$/i;
-  const local = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/?$/i;
-  if (typeof value === "string" && (https.test(value) || local.test(value))) {
-    try {
-      return new URL(value).origin;
-    } catch {
-      // URL errors can include the supplied value.
-    }
-  }
-  throw new TypeError("Invalid Once service origin");
-}
-
 export function createClient(options: ClientOptions): Client {
   const origin = serviceOrigin(options.origin);
-  const send = options.fetch ?? globalThis.fetch;
-
-  async function post(
-    operation: "create" | "retrieve",
-    body: ArrayBuffer,
-    signal: AbortSignal | undefined,
-  ): Promise<Uint8Array> {
-    signal?.throwIfAborted();
-    let response: Response;
-    try {
-      response = await send.call(globalThis, `${origin}/api/v1/${operation}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body,
-        signal: signal ?? null,
-        redirect: "error",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-      });
-      if (operation === "retrieve" && response.status === 200) {
-        return new Uint8Array(await response.arrayBuffer());
-      }
-    } catch (cause) {
-      throw new OnceApiError(null, { cause });
-    }
-    void response.body?.cancel().catch(() => {});
-    // The 201 status alone confirms creation, so a broken body does not matter.
-    if (operation === "create" && response.status === 201) return new Uint8Array(0);
-    throw new OnceApiError(response);
-  }
+  const limit = options.maxBlobBytes ?? 1_048_576;
+  if (!Number.isSafeInteger(limit) || limit <= 0) throw new RangeError("Invalid blob limit");
+  const send = options.fetch;
 
   return {
     async create(options, { signal } = {}) {
@@ -81,7 +43,7 @@ export function createClient(options: ClientOptions): Client {
       body.set(lookupKey);
       body.set(verifier, 32);
       body.set(blob, 64);
-      await post("create", body.buffer, signal);
+      await post(origin, "create", body.buffer, signal, limit, send);
       return { token, link: `${origin}/s#${token}` };
     },
 
@@ -91,7 +53,7 @@ export function createClient(options: ClientOptions): Client {
       const body = new Uint8Array(64);
       body.set(secretId);
       body.set(retrievalToken, 32);
-      return open(await post("retrieve", body.buffer, signal));
+      return open(await post(origin, "retrieve", body.buffer, signal, limit, send));
     },
   };
 }

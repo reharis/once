@@ -11,3 +11,4 @@ export {
   type CreatedSecret,
   type RequestOptions,
 } from "./client.ts";
+export { OnceLimitError } from "./transport.ts";

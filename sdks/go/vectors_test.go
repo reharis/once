@@ -42,7 +42,8 @@ func TestDerivation(t *testing.T) {
 		Key, Token, TokenBytes, IKM, SecretID, RetrievalToken, EncryptionKey, LookupKey, Verifier string
 		NormalizedUTF8, Salt, PBKDF2                                                              *string
 		Iterations                                                                                int
-		Protection
+		Cost                                                                                      byte
+		Passphrase                                                                                *string
 	}
 	vectors(t, "derivation", &cases)
 	for _, v := range cases {
@@ -51,7 +52,7 @@ func TestDerivation(t *testing.T) {
 		equal(t, hex.EncodeToString(b), v.TokenBytes)
 		equal(t, b[1], v.Cost)
 		equal(t, hex.EncodeToString(b[2:]), v.Key)
-		p, err := v.normalize()
+		p, err := normalize(v.Cost, v.Passphrase)
 		check(t, err)
 		ikm, err := material(b[2:], p)
 		check(t, err)
@@ -131,7 +132,7 @@ func TestErrors(t *testing.T) {
 		if x.Passphrase != nil {
 			check(t, json.Unmarshal(x.Passphrase, &p))
 		}
-		_, err := Seal(Secret{MIMEType: x.MIMEType}, Protection{x.Cost, p})
+		_, err := Seal(Secret{MIMEType: x.MIMEType}, Protection{&x.Cost, p})
 		equal(t, fmt.Sprint(err), x.Error)
 	}
 	for _, x := range v.BeforeRetrieval {
@@ -176,8 +177,7 @@ func TestNormalization(t *testing.T) {
 	equal(t, nfc("e"+marks), "é"+marks[2:])
 	equal(t, nfc(marks+"\u034f"+marks), marks+"\u034f"+marks)
 	equal(t, nfc(marks+"\u0327"), "\u0327"+marks)
-	p := Protection{1, new(strings.Repeat("e\u0301", 512))}
-	s, err := p.normalize()
+	s, err := normalize(1, new(strings.Repeat("e\u0301", 512)))
 	check(t, err)
 	equal(t, len(s), 1024)
 }

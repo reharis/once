@@ -7,7 +7,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"strconv"
 	"testing"
 	"time"
 )
@@ -54,7 +53,7 @@ func TestFlow(t *testing.T) {
 		check(t, err)
 		equal(t, opened.MIMEType, x.Opened.MIMEType)
 		equal(t, hex.EncodeToString(opened.Content), x.Opened.Content)
-		if i.Cost == 1 {
+		if i.cost() == 1 {
 			protected = sealed
 			b, err := encode(s)
 			check(t, err)
@@ -122,12 +121,8 @@ func referenceClient(t *testing.T) *Client {
 	if port == "" {
 		t.Skip("set ONCE_TEST_PORT for an isolated loopback server")
 	}
-	n, err := strconv.ParseUint(port, 10, 16)
+	c, err := NewClient("http://127.0.0.1:"+port, 1<<20)
 	check(t, err)
-	c, err := NewClient("https://127.0.0.1", 1<<20)
-	check(t, err)
-	// The reference server speaks plain HTTP only. Keep this override test-only.
-	c.origin = "http://127.0.0.1:" + strconv.Itoa(int(n))
 	return c
 }
 
@@ -135,7 +130,7 @@ func TestReference(t *testing.T) {
 	c := referenceClient(t)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	for _, p := range []Protection{{}, {1, new("Café")}} {
+	for _, p := range []Protection{{}, {Passphrase: new("Café")}} {
 		s := Secret{[]byte{0, 255, 10}, binaryType}
 		created, err := c.Create(ctx, s, p)
 		check(t, err)

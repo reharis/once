@@ -8,8 +8,6 @@ import (
 	"io"
 	"math"
 	"net/http"
-	"net/url"
-	"strings"
 )
 
 // StatusError preserves the HTTP status when the expected success code is absent.
@@ -28,15 +26,25 @@ type Client struct {
 	maxBlob   int64
 }
 
-// NewClient takes an HTTPS origin and a positive retrieval limit in blob bytes.
+// NewClient takes a service origin and an optional positive blob limit in bytes.
+// The default limit is 1 MiB.
+// HTTPS is required except for HTTP on localhost, 127.0.0.1 or [::1].
+// The origin may end in a single slash.
 // Choose a limit that covers previously stored records. Retrieval consumes
 // the record even if the local response limit is exceeded.
-func NewClient(origin string, maxBlob int64) (*Client, error) {
-	u, err := url.Parse(origin)
-	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Path != "" || strings.ContainsAny(origin, "?#") {
-		return nil, errors.New("expected HTTPS origin without credentials, path, query or fragment")
+func NewClient(origin string, limit ...int64) (*Client, error) {
+	origin, err := canonicalOrigin(origin)
+	if err != nil {
+		return nil, err
 	}
-	if maxBlob <= 0 || maxBlob >= math.MaxInt {
+	maxBlob := int64(1 << 20)
+	if len(limit) > 1 {
+		return nil, ErrLimit
+	}
+	if len(limit) == 1 {
+		maxBlob = limit[0]
+	}
+	if maxBlob <= 0 || maxBlob >= math.MaxInt || maxBlob > 1<<53-1 {
 		return nil, ErrLimit
 	}
 	// A fresh HTTP/1 connection avoids transparent replays on reused
@@ -56,6 +64,9 @@ type Created struct {
 
 // Create returns the token and link after the service confirms insertion.
 func (c *Client) Create(ctx context.Context, s Secret, p Protection) (Created, error) {
+	if err := ctx.Err(); err != nil {
+		return Created{}, err
+	}
 	sealed, err := Seal(s, p)
 	if err != nil {
 		return Created{}, err
@@ -69,6 +80,9 @@ func (c *Client) Create(ctx context.Context, s Secret, p Protection) (Created, e
 // Retrieve consumes a matching record before authentication and decoding.
 // A wrong passphrase may count toward destruction.
 func (c *Client) Retrieve(ctx context.Context, token string, password *string) (Secret, error) {
+	if err := ctx.Err(); err != nil {
+		return Secret{}, err
+	}
 	r, err := PrepareRetrieval(token, password)
 	if err != nil {
 		return Secret{}, err

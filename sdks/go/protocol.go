@@ -30,22 +30,33 @@ var (
 
 // Protection selects cost 0 (nil passphrase) or 1 (required passphrase).
 type Protection struct {
-	Cost       byte
+	// A nil Cost selects 1 when Passphrase is present and 0 otherwise.
+	Cost       *byte
 	Passphrase *string
 }
 
-func (p Protection) normalize() (string, error) {
-	switch p.Cost {
+func (p Protection) cost() byte {
+	if p.Cost != nil {
+		return *p.Cost
+	}
+	if p.Passphrase != nil {
+		return 1
+	}
+	return 0
+}
+
+func normalize(cost byte, passphrase *string) (string, error) {
+	switch cost {
 	case 0:
-		if p.Passphrase != nil {
+		if passphrase != nil {
 			return "", ErrUnexpectedPassphrase
 		}
 		return "", nil
 	case 1:
-		if p.Passphrase == nil || !utf8.ValidString(*p.Passphrase) || strings.ContainsRune(*p.Passphrase, 0) {
+		if passphrase == nil || !utf8.ValidString(*passphrase) || strings.ContainsRune(*passphrase, 0) {
 			return "", ErrPassphrase
 		}
-		s := nfc(*p.Passphrase)
+		s := nfc(*passphrase)
 		if len(s) == 0 || len(s) > 1024 {
 			return "", ErrPassphrase
 		}
@@ -70,6 +81,15 @@ func parse(token string) ([]byte, error) {
 		return nil, ErrCost
 	}
 	return b, nil
+}
+
+// RequiresPassphrase validates a token and reports whether it needs a passphrase.
+func RequiresPassphrase(token string) (bool, error) {
+	b, err := parse(token)
+	if err != nil {
+		return false, err
+	}
+	return b[1] == 1, nil
 }
 
 const iterations = 600000
@@ -148,7 +168,8 @@ func Seal(s Secret, p Protection) (Sealed, error) {
 }
 
 func seal(s Secret, p Protection, random io.Reader) (Sealed, error) {
-	password, err := p.normalize()
+	cost := p.cost()
+	password, err := normalize(cost, p.Passphrase)
 	if err != nil {
 		return Sealed{}, err
 	}
@@ -156,7 +177,7 @@ func seal(s Secret, p Protection, random io.Reader) (Sealed, error) {
 	if err != nil {
 		return Sealed{}, err
 	}
-	token := [34]byte{1, p.Cost}
+	token := [34]byte{1, cost}
 	if _, err = io.ReadFull(random, token[2:]); err != nil {
 		return Sealed{}, err
 	}
@@ -190,7 +211,7 @@ func PrepareRetrieval(token string, passphrase *string) (Retrieval, error) {
 	if b[1] == 0 {
 		passphrase = nil
 	}
-	password, err := (Protection{b[1], passphrase}).normalize()
+	password, err := normalize(b[1], passphrase)
 	if err != nil {
 		return Retrieval{}, err
 	}

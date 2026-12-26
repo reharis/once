@@ -83,7 +83,7 @@ test("exact wire bytes and fetch policy, then 404 after consumption", async (t) 
       assert.equal(input, origin + "/api/v1/" + operation);
       assert.equal(init?.method, "POST");
       assert.deepEqual(init.headers, { "Content-Type": "application/octet-stream" });
-      assert.equal(init.redirect, "error");
+      assert.equal(init.redirect, "manual");
       assert.equal(init.credentials, "omit");
       assert.equal(init.cache, "no-store");
       assert.equal(init.referrerPolicy, "no-referrer");
@@ -194,7 +194,7 @@ for (const failure of ["redirect", "interrupt", "abort"]) {
     });
     const client = createClient({ origin });
     const { token } = await client.create(secret);
-    await assert.rejects(client.retrieve(token, undefined, controller), unknownOutcome);
+    await assert.rejects(client.retrieve(token, undefined, controller), failure === "redirect" ? { status: 307 } : unknownOutcome);
     assert.equal(count(), 2);
     await assert.rejects(client.retrieve(token), { status: 404 });
   });

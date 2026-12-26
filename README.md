@@ -14,6 +14,7 @@ published yet.
 | --- | --- |
 | [specs/protocol/v1.md](specs/protocol/v1.md) | Client protocol: token, key derivation, encryption and decoding |
 | [specs/api/v1.md](specs/api/v1.md) | Server API: create and retrieve |
+| [specs/sdk/v1.md](specs/sdk/v1.md) | Shared SDK behavior, defaults and errors |
 | [specs/vectors/v1](specs/vectors/v1/README.md) | Test vectors for implementations in any language |
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
 | [sdks/go](sdks/go) | Go SDK for client protocol v1 and API v1 |
@@ -43,6 +44,25 @@ the token, whichever suits your application. `retrieve` takes the token.
 To use your own transport, call `seal` and `prepareRetrieval` directly. They
 do the cryptography and make no requests. They do not know the origin, so
 `seal` returns only the token.
+
+## SDK compatibility
+
+Both SDKs use the [same contract](specs/sdk/v1.md). Test the shared cases
+with `(cd sdks/typescript && npm test)` and `(cd sdks/go && go test -count=1 ./...)`.
+The tests start isolated local servers.
+
+- Both clients accept HTTP on literal loopback hosts for local tests.
+- The default retrieval limit is 1 MiB of encrypted data. For larger records,
+  set `maxBlobBytes` in TypeScript or pass a second argument to Go's
+  `NewClient` **before retrieval**. A limit error can consume the only copy.
+- Go callers can omit `Protection.Cost`. Explicit costs now use a pointer.
+  See the [Go examples](sdks/go/README.md).
+- The TypeScript client uses raw HTTP when Node's built-in request API is
+  available. Browsers and callers that supply `fetch` use Fetch. It can hide
+  redirects or discard a mislabeled blob. In a local test, Chrome sent the
+  full retrieval request twice after HTTP 421. See the
+  [browser limitations](specs/vectors/v1/sdk-transport.md#browser-checks).
+  Use the default Go or Node transport when single dispatch is required.
 
 ## What a deployment decides
 
