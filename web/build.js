@@ -23,8 +23,8 @@ page("s", "Reveal a secret — Once", "Reveal a one-time secret on this device."
 
 for (const [name, title, description] of [
   ["security", "Security", "How Once encrypts text, what the server sees and what one-time access means."],
-  ["privacy", "Privacy policy", "What the Once demo collects, where data goes and when it is deleted."],
-  ["terms", "Terms of use", "Guidelines for using the Once demo and the limits of one-time sharing."],
+  ["privacy", "Privacy policy", "What Once collects, where data goes and when it is deleted."],
+  ["terms", "Terms of use", "Guidelines for using Once and the limits of one-time sharing."],
   ["contact", "Contact", "Get help with Once or report a security concern."],
 ]) {
   const body = readFileSync("pages/" + name + ".html", "utf8");

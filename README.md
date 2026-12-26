@@ -8,6 +8,30 @@ content type.
 **Status:** protocol v1 and API v1 are stable and frozen. The SDKs are not
 published yet.
 
+## Self-host on Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/reharis/once)
+
+Deploy the web interface and API together with one Worker and one D1 database.
+The site and API share a hostname. Cloudflare serves static pages and sends
+`/api/*` to the Worker. Point a custom domain such as `once.reharis.com`
+at the Worker. No separate API domain or CORS configuration is needed.
+
+The [deployment guide](servers/cloudflare/README.md) covers local testing,
+database migrations and limits. Review the draft policies, contact addresses
+and data retention settings before launch. Never restore a secrets database
+into service. A restore could revive a used link or undo failed attempts.
+
+## Link expiration
+
+The web app offers 1 hour, 1 day, 3 days and 7 days. Seven days is the
+default and maximum. The server starts the clock at creation. The first
+successful retrieval ends access immediately.
+
+The web app uses a [separate create endpoint](web/README.md#expiration)
+for this feature. The Cloudflare server accepts unmodified v1 SDKs with
+a seven-day lifetime. The link format and retrieval API are unchanged.
+
 ## Contents
 
 | Path | Purpose |
@@ -19,6 +43,7 @@ published yet.
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
 | [sdks/go](sdks/go) | Go SDK for client protocol v1 and API v1 |
 | [web](web) | Browser interface and local demo |
+| [servers/cloudflare](servers/cloudflare) | Cloudflare Worker, D1 migrations and self-hosting guide |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
 

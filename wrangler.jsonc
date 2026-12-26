@@ -1,0 +1,28 @@
+{
+  "$schema": "./servers/cloudflare/node_modules/wrangler/config-schema.json",
+  "name": "once",
+  "main": "servers/cloudflare/src/index.ts",
+  "compatibility_date": "2026-12-17",
+  // Preview URLs would use the same production database.
+  "preview_urls": false,
+  // The Worker handles /api/*. All other paths are static files first.
+  "assets": {
+    "directory": "web/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  // Wrangler finds or creates the database by name on deploy.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "once", "migrations_dir": "servers/cloudflare/migrations" }
+  ],
+  // Requests for each client address. The period must be 10 or 60 seconds.
+  // Each namespace_id must be unique in your Cloudflare account.
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RETRIEVE_LIMIT", "namespace_id": "7302", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // Purge expired records every five minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": false }
+}

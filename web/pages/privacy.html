@@ -1,11 +1,12 @@
-<p class="draft">Draft · Local demo</p>
-<p>This notice describes the Once demo running on your device. It covers the web interface and its in-memory server.</p>
+<p class="draft">Draft</p>
+<p>This notice describes the Once web interface, the Cloudflare deployment and the local demo.</p>
 <h2>What stays in your browser</h2>
 <p>The browser handles your text, link key and optional passphrase. The app uses no analytics, advertising scripts, cookies or browser storage for secrets. Your browser history and clipboard may still contain links or copied text.</p>
 <h2>What the server receives</h2>
-<p>When you create a link, the server stores encrypted data and two hashes used to find the record and check access. It also tracks failed attempts. When you reveal the secret, the browser sends two retrieval credentials for verification.</p>
-<p>The local server receives ordinary connection details such as your IP address and browser headers. The demo code does not write access logs or request bodies to disk.</p>
+<p>When you create a link, the server stores encrypted data and two hashes used to find the record and check access. It also stores the expiration time and tracks failed attempts. When you reveal the secret, the browser sends two retrieval credentials for verification.</p>
+<p>Cloudflare processes network details such as your IP address and browser headers. The Worker uses the IP address to limit requests. The local demo runs on your device.</p>
 <h2>How long data stays</h2>
-<p>The demo keeps records in memory without a timer. It removes a record after successful retrieval or three failed passphrase attempts. Stopping the server clears all records. There is no recovery service.</p>
+<p>Secrets expire after the period you choose, from 1 hour to 7 days. A successful retrieval or three incorrect passphrase attempts end access sooner. The server checks expiration on every retrieval and periodically removes expired records.</p>
+<p>The local demo keeps records in memory and loses them on restart. Cloudflare D1 keeps database history after deletion. Its <a href="https://developers.cloudflare.com/d1/reference/time-travel/" rel="noreferrer">recovery window</a> is 7 days on the free plan and 30 days on the paid plan. This history can include encrypted records. Once does not restore secrets from backups.</p>
 <h2>External sites and questions</h2>
 <p>Documentation opens GitHub. That site applies its own privacy policy. For privacy questions, email <a href="mailto:hi@reharis.com">hi@reharis.com</a>. Your email includes your address and message. Leave out secrets and links.</p>

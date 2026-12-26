@@ -1,0 +1,9 @@
+{
+  "name": "once-deployment",
+  "private": true,
+  "scripts": {
+    "build": "npm ci --prefix web && npm run build --prefix web && npm ci --prefix servers/cloudflare",
+    "check": "npm run check --prefix servers/cloudflare",
+    "deploy": "npm run migrate --prefix servers/cloudflare && npm run deploy --prefix servers/cloudflare"
+  }
+}

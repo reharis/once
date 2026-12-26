@@ -13,8 +13,21 @@ const token = location.hash.slice(1);
 // Leave room for the envelope, padding, nonce and tag under the SDK's 1 MiB limit.
 const maxBytes = 1000 * 1024;
 const encode = new TextEncoder();
-let client;
 let protectedLink = false;
+
+// The expiry extension uses a separate endpoint so a v1-only server cannot
+// silently accept a shorter lifetime and keep the secret for longer.
+function writer(ttl) {
+  return createClient({
+    origin: location.origin,
+    fetch(url, init) {
+      if (url !== location.origin + "/api/v1/create") throw new Error("Unexpected operation");
+      const headers = new Headers(init.headers);
+      headers.set("Once-TTL", ttl);
+      return fetch("/api/expiring/create", { ...init, headers });
+    },
+  });
+}
 
 $("#help").onclick = () => $("dialog").showModal();
 $("#close").onclick = () => $("dialog").close();
@@ -79,17 +92,21 @@ async function create(passphrase) {
     return;
   }
   if (bytes > maxBytes) return;
-  const { link } = await client.create({
+  const choice = $("#ttl input:checked");
+  const { link } = await writer(choice.value).create({
     content: encode.encode(text.value),
     mimeType: "text/plain",
     passphrase,
   });
+  $("#lifetime").textContent = "Expires in " + choice.labels[0].textContent + " or on first reveal.";
+  $("#lifetime").hidden = false;
   showResult("Your link is ready", passphrase
     ? "Anyone with this link and the passphrase can reveal your secret once. Send the passphrase separately."
     : "Anyone with this link can reveal your secret once.", link);
 }
 
 async function reveal(passphrase) {
+  const client = createClient({ origin: location.origin });
   const { content, mimeType } = await client.retrieve(token, passphrase);
   history.replaceState(null, "", "/s");
   if (mimeType !== "text/plain") {
@@ -143,7 +160,6 @@ function start() {
     heading("Secure connection required", "Use HTTPS or a local loopback address.");
     return;
   }
-  client = createClient({ origin: location.origin });
   if (receiving) {
     try {
       protectedLink = requiresPassphrase(token);

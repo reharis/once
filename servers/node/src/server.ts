@@ -5,6 +5,8 @@ const binary = "application/octet-stream";
 
 export interface Options {
   maxBlobBytes: number;
+  /** Optional deployment extension, separate from API v1. */
+  creationLifetimes?: ReadonlyMap<string, number>;
   origins?: readonly string[];
 }
 
@@ -37,7 +39,8 @@ export function buildServer(store: Store, options: Options) {
     if (req.headers.expect !== undefined && req.headers.expect.toLowerCase() !== "100-continue") return reply(417);
     const url = req.url ?? "";
     const path = url.split("?", 1)[0];
-    const create = path === "/api/v1/create";
+    const expiring = options.creationLifetimes !== undefined && path === "/api/expiring/create";
+    const create = path === "/api/v1/create" || expiring;
     if (!create && path !== "/api/v1/retrieve") return reply(404);
     if (req.method === "OPTIONS" && origins.length && !url.includes("?")) return reply(204);
     if (req.method !== "POST") {
@@ -47,6 +50,9 @@ export function buildServer(store: Store, options: Options) {
     if (url.includes("?")) return reply(400);
     if (req.headers["content-type"]?.toLowerCase() !== binary ||
         req.headers["content-encoding"] !== undefined) return reply(415);
+
+    const ttlMs = expiring ? options.creationLifetimes?.get(String(req.headers["once-ttl"])) : undefined;
+    if (expiring && ttlMs === undefined) return reply(400);
 
     const limit = create ? 64 + options.maxBlobBytes : 64;
     const overflow = create ? 413 : 400;
@@ -70,7 +76,7 @@ export function buildServer(store: Store, options: Options) {
         const body = Buffer.concat(chunks, size);
         const first = body.subarray(0, 32);
         const second = body.subarray(32, 64);
-        if (create) return reply(store.create(first, second, body.subarray(64)) ? 201 : 409);
+        if (create) return reply(store.create(first, second, body.subarray(64), ttlMs) ? 201 : 409);
         const blob = store.retrieve(first, second);
         reply(blob ? 200 : 404, blob);
       } catch {

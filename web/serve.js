@@ -11,10 +11,14 @@ const types = {
   ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".txt": "text/plain",
 };
 
-export function demo() {
+export function demo(now = Date.now) {
   const files = new Map(readdirSync("dist").map(name => ["/" + name, readFileSync("dist/" + name)]));
-  const api = buildServer(createStore(3), { maxBlobBytes: 1048576 });
-  return createServer((req, res) => {
+  const store = createStore(3, 604800000, now);
+  const api = buildServer(store, {
+    maxBlobBytes: 1048576,
+    creationLifetimes: new Map([3600, 86400, 259200, 604800].map(s => [String(s), s * 1000])),
+  });
+  const server = createServer((req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -26,6 +30,8 @@ export function demo() {
     res.setHeader("Content-Type", types[extname(key)]);
     res.end(files.get(key));
   });
+  server.on("close", store.stop);
+  return server;
 }
 
 if (import.meta.main) {

@@ -35,12 +35,26 @@ textarea, input[type=password], pre {
 textarea { height: clamp(150px, 21vh, 212px); resize: vertical }
 textarea:focus, input[type=password]:focus { outline: none; border-color: #888 }
 ::placeholder { color: #929292 }
-#lock svg { color: #aaa }
+#expiry svg, #lock svg { color: #aaa }
+#expiry, #expiry-label { display: flex; align-items: center; gap: 9px }
+#expiry { padding-top: 16px; justify-content: space-between; font-size: 15px; font-weight: 500; letter-spacing: -.02em }
+#ttl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: #141414; padding: 4px; border-radius: 12px; box-shadow: inset 0 0 0 1px #333 }
+#ttl label { position: relative; font-size: 14px }
+#ttl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+#ttl span { width: 100%; padding: 0 13px; line-height: 34px; border-radius: 8px; color: #aaa; white-space: nowrap }
+#ttl label:hover span { color: #f4f2ee; background: #242424 }
+#ttl input:checked + span { background: #393939; color: #fff; box-shadow: inset 0 0 0 1px #ffffff18, 0 1px 3px #0004 }
+#ttl input:focus-visible + span { outline: 2px solid #f4f2ee; outline-offset: 1px }
+@media (max-width: 540px) {
+  #expiry { display: grid; grid-template-columns: 1fr; gap: 12px }
+  #ttl span { padding: 0; line-height: 40px }
+}
+#lifetime { margin: 0 0 14px; font-size: 15px; color: #ccc }
 #lock { padding: 21px 0 23px }
 input[type=checkbox] { appearance: none; background: #444; border-radius: 20px; padding: 3px; margin-left: auto; width: 40px; flex: none }
 input[type=checkbox]::before { content: ""; display: block; border-radius: 50%; background: #eee; height: 16px; width: 16px }
 input:checked[type=checkbox] { background: #f4f2ee }
-input:checked::before { background: #111; transform: translateX(18px) }
+input[type=checkbox]:checked::before { background: #111; transform: translateX(18px) }
 #passphrase-note { color: #bbb; font-size: 14px }
 #password { display: grid; gap: 9px; text-align: left; margin-bottom: 20px }
 .primary { border-radius: 11px; background: #f4f2ee; color: #111; font-size: 17px; font-weight: 600; letter-spacing: -.03em; width: 100%; justify-content: center; min-height: 54px; text-decoration: none }
@@ -62,7 +76,7 @@ h3 { margin: 20px 0 5px; font-size: 17px }
   form, #result { padding: 15px }
   #intro { margin-bottom: 24px }
   #size { font-size: 12px }
-  #lock { font-size: 14px }
+  #lock, #expiry { font-size: 14px }
   canvas { opacity: .5 }
 }
 

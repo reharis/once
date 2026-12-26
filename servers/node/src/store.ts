@@ -31,10 +31,10 @@ export function createStore(threshold: number, lifetimeMs = Infinity, now = Date
       clearInterval(timer);
     },
 
-    create(lookup: Buffer, verifier: Buffer, blob: Buffer) {
+    create(lookup: Buffer, verifier: Buffer, blob: Buffer, ttlMs = lifetimeMs) {
       const key = lookup.toString("hex");
       if (records.has(key)) return false;
-      records.set(key, { verifier, blob, failures: 0, expiresAt: now() + lifetimeMs });
+      records.set(key, { verifier, blob, failures: 0, expiresAt: now() + ttlMs });
       return true;
     },
 

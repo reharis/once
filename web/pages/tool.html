@@ -13,6 +13,18 @@
         <section id="editor">
           <textarea id="secret" aria-label="Secret text" aria-describedby="size" spellcheck="false" autocapitalize="off" placeholder="Type or paste your secret…"></textarea>
           <div id="size" role="status"></div>
+          <div id="expiry">
+            <span id="expiry-label">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Expires in
+            </span>
+            <div id="ttl" role="radiogroup" aria-labelledby="expiry-label">
+              <label><input type="radio" name="ttl" value="3600"><span>1 hour</span></label>
+              <label><input type="radio" name="ttl" value="86400"><span>1 day</span></label>
+              <label><input type="radio" name="ttl" value="259200"><span>3 days</span></label>
+              <label><input type="radio" name="ttl" value="604800" checked><span>7 days</span></label>
+            </div>
+          </div>
         </section>
         <p id="warning" hidden>This page only displays plain text. Revealing anything else uses the link without showing the secret.</p>
         <label id="lock">
@@ -32,6 +44,7 @@
       </fieldset>
     </form>
     <section id="result" hidden>
+      <p id="lifetime" hidden></p>
       <pre tabindex="0" hidden></pre>
       <button id="copy" class="primary" hidden>Copy link</button>
       <a href="/" class="again">Share another secret</a>
@@ -44,7 +57,7 @@
     <button id="close" aria-label="Close">×</button>
     <h2 id="guide">How it works</h2>
     <h3>1. Create a link</h3>
-    Your browser encrypts your secret on this device. The key stays in the link after #. The server stores encrypted data and two hashes.
+    Your browser encrypts your secret on this device. The key stays in the link after #. Choose how long the link stays available, up to 7 days.
     <h3>2. Share it privately</h3>
     Send the link only to the recipient. If you require a passphrase, send it separately.
     <h3>3. Reveal once</h3>
