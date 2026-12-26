@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "once-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  // Preview URLs would use the same production database.
+  "preview_urls": false,
+  // Add database_id to the DB entry after creating the database.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "once-api", "migrations_dir": "migrations" }
+  ],
+  // Requests for each client address. The period must be 10 or 60 seconds.
+  // Each namespace_id must be unique in your Cloudflare account.
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RETRIEVE_LIMIT", "namespace_id": "7302", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // Purge expired records every five minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": false }
+}

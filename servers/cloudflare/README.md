@@ -1,15 +1,16 @@
 # Once on Cloudflare
 
-One Worker serves the web app and [API v1](../../specs/api/v1.md) on the same
-origin. Records are in one D1 database. The configuration is
-[wrangler.jsonc](../../wrangler.jsonc) in the repository root.
+The [configuration in this directory](wrangler.jsonc) deploys the
+[API](../../specs/api/v1.md) and uses D1 for storage. It includes no web
+pages. The root configuration and root deployment scripts publish the
+site for `once.reharis.com`. Do not use them for self-hosting.
 
 | Path | Handler |
 | --- | --- |
 | `POST /api/v1/create` | API v1. Records expire after 7 days |
 | `POST /api/v1/retrieve` | API v1 |
 | `POST /api/expiring/create` | Same as create, with a required `Once-TTL` header |
-| All other paths | Static files from `web/dist`, for example `/s` |
+| All other paths | 404, including `/` and `/s` |
 
 `Once-TTL` is the lifetime in seconds. It must be exactly `3600`, `86400`,
 `259200` or `604800`. Any other value returns 400. This endpoint is an
@@ -17,23 +18,66 @@ extension and is not part of API v1.
 
 ## Deploy
 
-Use Node.js 26 and a Cloudflare account. Run these commands in the repository root.
+Use Node.js 26 and a Cloudflare account. Start in the repository root.
 
-1. Run `npm run build`. It installs the tools and builds the web app.
-2. Run `npx --prefix servers/cloudflare wrangler login`.
-3. Create the database one time:
-   `npx --prefix servers/cloudflare wrangler d1 create once --update-config false`.
-   Add `--location` to select a region.
-4. Run `npm run deploy`. It applies new migrations, then deploys the Worker.
-5. In the Cloudflare dashboard, open the Worker and add your custom domain.
-6. Turn on **Always Use HTTPS** for the zone. Do not turn on body logging,
-   response caching or automatic retries for `/api/*`.
+```sh
+cd servers/cloudflare
+npm ci
+npm run check
+npx wrangler login
+```
 
-Wrangler finds the database by the name `once`, so the configuration has no
-database ID. Wrangler can write the ID to `wrangler.jsonc` on deploy. Do not
-commit that change to a public copy.
+Check that the Worker and database name `once-api` and the rate limit
+namespace IDs are available in your account. If needed, edit
+[`wrangler.jsonc`](wrangler.jsonc) and use the new database name below.
 
-To update, get the new code, then do steps 1 and 4 again.
+Create the database once.
+
+```sh
+npx wrangler d1 create once-api --update-config false
+```
+
+Copy the returned ID into the `DB` entry in `d1_databases` as
+`"database_id": "<your ID>"`. Keep this change local. Then apply the
+migrations and deploy from `servers/cloudflare`.
+
+```sh
+npm run migrate
+npm run deploy
+```
+
+Use the Worker's HTTPS origin in your SDK. For a custom domain, add it to
+the Worker in the Cloudflare dashboard and turn on **Always Use HTTPS**
+for the zone. Disable body logging, response caching and automatic retries
+for `/api/*`.
+
+For updates, pull the new code and run `npm ci`, `npm run check`,
+`npm run migrate` and `npm run deploy` in `servers/cloudflare`.
+
+## Add your own web pages
+
+SDK clients can exchange tokens directly. To make browser links work,
+create your own pages, text and artwork. The [MIT license](../../README.md#license)
+excludes the Once logo and web page copy.
+
+For example, put your static files in `servers/cloudflare/site/`. Include
+`index.html` for creation and `s.html` for retrieval. Add this top-level
+property to the local `wrangler.jsonc` and run `npm run check` and
+`npm run deploy` again.
+
+```jsonc
+"assets": {
+  "directory": "./site",
+  "html_handling": "auto-trailing-slash",
+  "run_worker_first": ["/api/*"]
+},
+```
+
+The [TypeScript SDK](../../README.md#typescript-sdk) creates links of the
+form `/s#<token>`. Read the token from the URL fragment in the browser.
+Wait for the recipient to select **Reveal** before calling `retrieve`.
+A successful call consumes the secret. Keep third-party scripts off both
+pages because they can read secrets.
 
 ## Never restore the database
 
@@ -44,7 +88,7 @@ stay in this history until the period ends.
 Do not run `wrangler d1 time-travel restore`. Do not import a D1 export. A
 restore can make a used secret available again and can undo failed attempts.
 API v1 does not permit this. If the database is damaged, create a new empty
-database, change `database_name`, and deploy again. All pending links stop
+database, update `database_name` and `database_id`, and deploy again. All pending links stop
 working.
 
 ## Settings
@@ -55,7 +99,7 @@ working.
 | Retrieve requests for each client | 30 in 60 seconds | `RETRIEVE_LIMIT` in `wrangler.jsonc` |
 | Purge schedule | Every 5 minutes | `triggers` in `wrangler.jsonc` |
 | Failed attempts that destroy a record | 3 | `FAILURE_THRESHOLD` in `src/index.ts` |
-| Largest blob | 1,048,576 bytes | `MAX_BLOB_BYTES` in `src/index.ts` |
+| Largest blob | 17,436 bytes | `MAX_BLOB_BYTES` in `src/index.ts` |
 
 The rate-limit period must be 10 or 60 seconds. A client is one IPv4 address
 or one IPv6 /64 network. Cloudflare counts separately in each location, so
@@ -69,7 +113,7 @@ and base64 storage adds one third.
 - The Worker handles 100,000 requests each day. Static files do not count.
 - D1 allows 100,000 row writes each day. A creation or a deletion also
   writes index rows.
-- One database holds 500 MB. This is about 350 blobs of the maximum size.
+- One database holds 500 MB. Each maximum-size blob uses 23,248 bytes after base64 encoding, plus record and index overhead.
 
 Rate limits apply to each client, not to the whole service. Many clients
 can fill the database until records expire. When D1 rejects a request, the
@@ -87,7 +131,7 @@ API returns 500. Monitor the database size. For a public service, reduce
   same key returns 409.
 - Each purge deletes at most 1,000 records.
 - Workers Logs are off. A failed request writes only a fixed message.
-- There are no CORS headers. The web app uses the same origin.
+- There are no CORS headers. Serve browser pages on the API origin.
 
 ## Test
 
@@ -96,4 +140,4 @@ tests use a local `workerd` process and a temporary D1 database. They do not
 connect to your account. They also run the
 [shared conformance suite](../node/test/conformance.test.ts).
 
-`npm run check` builds the Worker and does not deploy it. Build the web app first.
+`npm run check` builds the Worker and does not deploy it.

@@ -5,7 +5,7 @@ export interface Env {
 }
 
 const FAILURE_THRESHOLD = 3;
-const MAX_BLOB_BYTES = 1048576; // D1 limits a row to 2,000,000 bytes, and base64 adds one third.
+const MAX_BLOB_BYTES = 17436; // 16 KiB text padded to 17 KiB, plus nonce and tag.
 const DEFAULT_TTL = 604800;
 const TTLS = new Set(["3600", "86400", "259200", "604800"]);
 const PURGE_BATCH = 1000;

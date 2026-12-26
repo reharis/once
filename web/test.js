@@ -44,11 +44,19 @@ test("create and reveal plain text with and without a passphrase", async t => {
   const secret = page.getByRole("textbox", { name: "Secret text" });
   assert.equal(await secret.getAttribute("placeholder"), "Type or paste your secret…");
   assert.equal(await page.isVisible("#size"), false);
-  await secret.evaluate(field => {
-    field.value = "é".repeat(900 * 512);
-    field.dispatchEvent(new Event("input"));
-  });
-  assert.equal(await page.textContent("#size"), "900 / 1000 KiB");
+  const full = "é".repeat(8192);
+  await secret.fill(full + "a");
+  await page.click("#action");
+  assert.match(await page.textContent("#error"), /16 KiB/);
+  await secret.fill(full);
+  assert.equal(await page.textContent("#size"), "16 / 16 KiB");
+  const fullUrl = await link();
+  await page.goto(fullUrl);
+  await page.click("#action");
+  await page.waitForSelector("pre");
+  assert.equal(await page.textContent("pre"), full);
+  await page.goto(origin);
+  retrieves = 0;
   const message = "  <script>alert(1)</script>\n🔒 ";
   await page.fill("textarea", message);
   assert.equal(await page.isVisible("#size"), false);

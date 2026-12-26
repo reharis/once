@@ -15,7 +15,7 @@ export function demo(now = Date.now) {
   const files = new Map(readdirSync("dist").map(name => ["/" + name, readFileSync("dist/" + name)]));
   const store = createStore(3, 604800000, now);
   const api = buildServer(store, {
-    maxBlobBytes: 1048576,
+    maxBlobBytes: 17436,
     creationLifetimes: new Map([3600, 86400, 259200, 604800].map(s => [String(s), s * 1000])),
   });
   const server = createServer((req, res) => {

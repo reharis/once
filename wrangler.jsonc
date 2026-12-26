@@ -1,3 +1,4 @@
+// For once.reharis.com. Self-hosters use servers/cloudflare/wrangler.jsonc.
 {
   "$schema": "./servers/cloudflare/node_modules/wrangler/config-schema.json",
   "name": "once",

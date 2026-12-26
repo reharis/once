@@ -10,17 +10,17 @@ published yet.
 
 ## Self-host on Cloudflare
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/reharis/once)
+Follow the [Cloudflare deployment guide](servers/cloudflare/README.md) to run
+the API with one Worker and one D1 database. Use an SDK to create and
+retrieve secrets directly.
 
-Deploy the web interface and API together with one Worker and one D1 database.
-The site and API share a hostname. Cloudflare serves static pages and sends
-`/api/*` to the Worker. Point a custom domain such as `once.reharis.com`
-at the Worker. No separate API domain or CORS configuration is needed.
+For browser links, create your own web page, logo and text. Serve your
+reveal page at `/s` on the same origin as the API. The web app in
+[`web/`](web/README.md) and the root deployment are for `once.reharis.com`.
+See [License](#license) for the asset exclusions.
 
-The [deployment guide](servers/cloudflare/README.md) covers local testing,
-database migrations and limits. Review the draft policies, contact addresses
-and data retention settings before launch. Never restore a secrets database
-into service. A restore could revive a used link or undo failed attempts.
+Never restore a secrets database into service. A restore could revive a
+used link or undo failed attempts.
 
 ## Link expiration
 
@@ -42,7 +42,7 @@ a seven-day lifetime. The link format and retrieval API are unchanged.
 | [specs/vectors/v1](specs/vectors/v1/README.md) | Test vectors for implementations in any language |
 | [sdks/typescript](sdks/typescript) | `@reharis/once-sdk` for browsers, Node.js, Deno and Bun |
 | [sdks/go](sdks/go) | Go SDK for client protocol v1 and API v1 |
-| [web](web) | Browser interface and local demo |
+| [web](web) | Browser interface for `once.reharis.com` and local demo |
 | [servers/cloudflare](servers/cloudflare) | Cloudflare Worker, D1 migrations and self-hosting guide |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
 | [decisions.md](decisions.md) | Agreed decisions |
@@ -105,4 +105,7 @@ define how a service is hosted or who can reach it. Each deployment decides:
 
 ## License
 
-[MIT](LICENSE)
+The code and documentation use the [MIT license](LICENSE). **The MIT
+license does not cover the Once logo, site icons, social preview image
+or web page copy.** Create your own pages with your own text and artwork
+for your service.

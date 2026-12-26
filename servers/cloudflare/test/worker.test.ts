@@ -115,16 +115,16 @@ test("concurrent mismatches lose no increments", async () => {
   assert.equal(await row(db, r.key), null);
 });
 
-test("a 1 MiB blob is accepted and one more byte is not", async () => {
-  const r = await fresh(1048576);
+test("a 17,436-byte blob is accepted and one more byte is not", async () => {
+  const r = await fresh(17436);
   assert.deepEqual((await send(origin, retrieve, r.credentials)).bytes, r.blob);
-  const large = record(1048577);
+  const large = record(17437);
   assert.equal(await status(create, large.creation), 413);
   assert.equal(await row(db, large.key), null);
 });
 
 test("a stored blob above the creation limit can still be retrieved", async () => {
-  const r = record(1048577);
+  const r = record(1048576);
   await db.prepare("INSERT INTO secrets (lookup_key, verifier, expires_at, blob) VALUES (?, ?, unixepoch() + 60, ?)")
     .bind(r.key, r.verifier.toString("base64"), r.blob.toString("base64")).run();
   assert.deepEqual((await send(origin, retrieve, r.credentials)).bytes, r.blob);
@@ -132,7 +132,7 @@ test("a stored blob above the creation limit can still be retrieved", async () =
 
 test("bodies without a declared length obey the limits", async () => {
   const r = await fresh();
-  for (const [path, size, code] of [[create, 1048576 + 65, 413], [retrieve, 65, 400]] as const) {
+  for (const [path, size, code] of [[create, 17436 + 65, 413], [retrieve, 65, 400]] as const) {
     const req = request(origin + path, { method: "POST", headers: { "Content-Type": binary } });
     req.on("error", () => {});
     const response = once(req, "response");

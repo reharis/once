@@ -1,5 +1,9 @@
 # Once web interface
 
+This app is for `once.reharis.com`. The [MIT license excludes the Once
+artwork and web page copy](../README.md#license). To self-host, follow the
+[Worker guide](../servers/cloudflare/README.md) and create your own pages.
+
 Use Node.js 26. Run `npm ci` and `npm start` here. Open
 http://127.0.0.1:3000. Set `PORT` to change the port.
 Run `npm test` with Google Chrome installed. Use `ONCE_WRANGLER_PORT=8787 npm test`
@@ -10,7 +14,7 @@ This local demo uses the in-memory reference API. It loses secrets on exit,
 has no rate limit and deletes a secret after three wrong attempts.
 Use test data only. Links work only on the same device.
 
-The web interface supports plain text only, up to 1,000 KiB before encryption.
+The web interface supports plain text only, up to 16 KiB before encryption.
 The browser learns the content type only after retrieval. Revealing a non-text
 secret consumes the link and shows an unsupported content message.
 
@@ -27,7 +31,7 @@ The local demo and Worker also support `POST /api/v1/create` with a fixed
 seven-day lifetime. Both endpoints use `POST /api/v1/retrieve`. The standalone
 Node reference server has its own deployment settings and serves only v1.
 
-## Static build
+## Static build for once.reharis.com
 
 Run `npm run build`. Serve `dist/` over HTTPS with `index.html` at `/`. Map `/s`,
 `/security`, `/privacy`, `/terms` and `/contact` to the corresponding HTML files

@@ -10,8 +10,7 @@ const error = $("#error");
 const action = $("#action");
 const receiving = location.pathname === "/s" || location.pathname === "/s.html";
 const token = location.hash.slice(1);
-// Leave room for the envelope, padding, nonce and tag under the SDK's 1 MiB limit.
-const maxBytes = 1000 * 1024;
+const maxBytes = 16 * 1024;
 const encode = new TextEncoder();
 let protectedLink = false;
 
@@ -49,8 +48,8 @@ function heading(title, description) {
 
 function updateSize() {
   const bytes = encode.encode(text.value).length;
-  $("#size").textContent = bytes >= maxBytes * 0.9 ? Math.ceil(bytes / 1024) + " / 1000 KiB" : "";
-  error.textContent = bytes > maxBytes ? "Shorten your text to 1,000 KiB or less." : "";
+  $("#size").textContent = bytes >= maxBytes * 0.9 ? Math.ceil(bytes / 1024) + " / 16 KiB" : "";
+  error.textContent = bytes > maxBytes ? "Shorten your text to 16 KiB or less." : "";
   return bytes;
 }
 
