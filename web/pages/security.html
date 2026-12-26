@@ -1,14 +1,18 @@
-<p>Once limits how many times the server can deliver a secret. The recipient can still keep a copy.</p>
+<p>Once encrypts your text before it leaves your device. The server never receives the text, the link key or your passphrase.</p>
 
 <h2>Encryption happens on your device</h2>
 <p>Your browser generates a fresh 256-bit key for each secret. It uses that key to derive separate values for encryption and retrieval. It encrypts the text with AES-256-GCM before sending anything to the API.</p>
 <p>The key travels in the <a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment" rel="noreferrer">part of the link after #</a>. The browser leaves that part out of the page request. The Once app uses it locally.</p>
 
+<h2>Your passphrase never reaches the server</h2>
+<p>If you add a passphrase, your browser combines it with the link key to create the encryption key. Decrypting the text takes both. Once never sends, stores or logs the passphrase.</p>
+<p>The server can’t work it out either. Checking a guess requires the link key, which the server never receives. After three wrong attempts, the server deletes the secret.</p>
+
 <h2>Who can open the link?</h2>
-<p>Anyone with the full link can try to reveal the secret. Once doesn’t verify the recipient’s identity. For extra protection, choose a long, unique passphrase and share it through a different channel. Your browser uses the passphrase to derive the keys and retrieval credentials. The passphrase stays on your device.</p>
+<p>Anyone with the full link can try to reveal the secret. Once doesn’t verify the recipient’s identity, and the recipient can keep a copy of the text. For extra protection, add a long, unique passphrase and share it through a different channel.</p>
 
 <h2>What happens on reveal?</h2>
-<p>The server checks the retrieval credentials against the hashes it stored. Only one request can take the encrypted data. The server removes the record before sending the response. If the response never arrives, the secret can be lost.</p>
+<p>Your browser proves that it has the link and any passphrase without sending them. The server checks that proof against the hashes it stored. Only one request can take the encrypted data. The server removes the record before sending the response. If the response never arrives, the secret can be lost.</p>
 <p>The server enforces the expiration time you select, even if no one opens the link. Deletion prevents another retrieval. An encrypted copy can remain in the <a href="/privacy">database history</a> for up to 30 days after deletion.</p>
 
 <h2>What you still need to trust</h2>
