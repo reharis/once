@@ -33,12 +33,14 @@ Node reference server has its own deployment settings and serves only v1.
 
 ## Static build for once.reharis.com
 
-Run `npm run build`. Serve `dist/` over HTTPS with `index.html` at `/`. Map `/s`,
-`/security`, `/privacy`, `/terms` and `/contact` to the corresponding HTML files
-without redirecting. The reveal page has its own noindex directive. Route `/api/*` to a production API on the same origin.
-Use the response headers in [serve.js](serve.js). Disable proxy retries,
-request body logging and buffering to disk. Keep third-party scripts off
-both pages. Scripts can read the link key and plaintext.
+Run `npm run build` to write `dist/`. The root [wrangler.jsonc](../wrangler.jsonc)
+deploys that directory as static assets for `once.reharis.com`: it handles the
+page paths, runs the Worker first for `/api/*` and sets the D1, rate-limit and
+cleanup configuration. The build copies [public/_headers](public/_headers) into
+`dist/` for the response headers on every path. The reveal page also has its own
+noindex directive. Keep third-party scripts off the pages; scripts can read the
+link key and plaintext. Disable proxy retries, request body logging and buffering
+to disk for `/api/*`.
 
 The app waits for an explicit reveal and never retries a POST itself.
 See the [browser transport limits](../specs/vectors/v1/sdk-transport.md#browser-checks).

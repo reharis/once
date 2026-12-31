@@ -1,7 +1,7 @@
 <section class="learn" aria-labelledby="about">
   <div>
     <h2 id="about">Share secrets securely with one-time links</h2>
-    <p>Need to send a temporary password or an API key? Share a link instead of leaving the secret in a chat or email. Once encrypts your text on your device. After one successful retrieval, the link stops working.</p>
+    <p>Need to send a temporary password or an API key? Share a link instead of leaving the secret in a chat or email. Once encrypts your text. After one successful retrieval, the link stops working.</p>
 
     <h2>How it works</h2>
     <ol>
@@ -11,18 +11,18 @@
     </ol>
 
     <h2>Why use Once?</h2>
-    <p>Your browser never sends the original text, link key or passphrase to the server. A passphrase adds protection if someone forwards the link by mistake. Once the recipient reveals the text, even someone with both the link and the passphrase can’t retrieve it again.</p>
+    <p>A passphrase adds protection if someone forwards the link by mistake. Once the recipient reveals the text, even someone with both the link and the passphrase can’t retrieve it again.</p>
     <a href="/security">Explore how Once protects your text →</a>
 
     <h2 id="open-source">Open source and self-hostable</h2>
     <p>The code is open source under the MIT license. Read the <a href="https://github.com/reharis/once" rel="noreferrer">source and protocol on GitHub</a> to check how it works.</p>
     <p><strong>Run your own server.</strong> Deploy the API to your Cloudflare account with one Worker and one D1 database, then add your own web pages. <a href="https://github.com/reharis/once/tree/main/servers/cloudflare#readme" rel="noreferrer">Read the self-hosting guide</a></p>
-    <p><strong>Build it into your app.</strong> Create and retrieve secrets from code with the <a href="https://github.com/reharis/once#typescript-sdk" rel="noreferrer">TypeScript SDK</a> or the <a href="https://github.com/reharis/once/tree/main/sdks/go#readme" rel="noreferrer">Go SDK</a>. Both encrypt on your side, just like this page.</p>
+    <p><strong>Build it into your app.</strong> Create and retrieve secrets from code with the <a href="https://github.com/reharis/once/tree/main/sdks/typescript#readme" rel="noreferrer">TypeScript SDK</a> or the <a href="https://github.com/reharis/once/tree/main/sdks/go#readme" rel="noreferrer">Go SDK</a>.</p>
 
     <h2 id="faq">Frequently asked questions</h2>
     <details>
       <summary>Can Once read my secrets?</summary>
-      <p>The server can’t decrypt a secret with the data it stores. The browser handles the text and the key, so you still need to trust the page and the device you use.</p>
+      <p>The server can’t decrypt a secret with the data it stores. You still need to trust the page and the device you use.</p>
     </details>
     <details>
       <summary>Does opening the link use it?</summary>
@@ -35,10 +35,6 @@
     <details>
       <summary>How long does a secret last?</summary>
       <p>Choose 1 hour, 1 day, 3 days or 7 days when you create a link. The default and maximum are 7 days. The link stops working sooner if someone reveals the secret or enters the wrong passphrase three times.</p>
-    </details>
-    <details>
-      <summary>Does Once send my passphrase to the server?</summary>
-      <p>No. Your browser uses the passphrase on your device when you create or reveal a secret. The passphrase is never part of the link or sent to the server.</p>
     </details>
     <details>
       <summary>What if I forget the passphrase?</summary>
