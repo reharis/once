@@ -35,8 +35,6 @@
     "dist"
   ],
   "scripts": {
-    "vectors": "node scripts/generate-vectors.ts",
-    "vectors:check": "node scripts/generate-vectors.ts --check",
     "typecheck": "tsc --noEmit",
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "test": "node --test test/*.test.ts",

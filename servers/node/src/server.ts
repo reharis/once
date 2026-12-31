@@ -7,27 +7,11 @@ export interface Options {
   maxBlobBytes: number;
   /** Optional deployment extension, separate from API v1. */
   creationLifetimes?: ReadonlyMap<string, number>;
-  origins?: readonly string[];
-}
-
-function cors(req: IncomingMessage, res: ServerResponse, origins: readonly string[]) {
-  const origin = req.headers.origin;
-  res.setHeader("Vary", "Origin");
-  if (origins.includes("*")) res.setHeader("Access-Control-Allow-Origin", "*");
-  else if (origin && origins.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
-  else return;
-  res.setHeader("Access-Control-Expose-Headers", "Retry-After");
-  if (req.method === "OPTIONS") {
-    res.setHeader("Access-Control-Allow-Methods", "POST");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  }
 }
 
 export function buildServer(store: Store, options: Options) {
   function handle(req: IncomingMessage, res: ServerResponse) {
     res.setHeader("Cache-Control", "no-store");
-    const origins = options.origins ?? [];
-    if (origins.length) cors(req, res, origins);
 
     function reply(status: number, blob?: Buffer) {
       req.resume();
@@ -35,14 +19,11 @@ export function buildServer(store: Store, options: Options) {
       res.writeHead(status).end(blob);
     }
 
-    if (req.httpVersion === "1.1" && !req.headers.host) return reply(400);
-    if (req.headers.expect !== undefined && req.headers.expect.toLowerCase() !== "100-continue") return reply(417);
     const url = req.url ?? "";
     const path = url.split("?", 1)[0];
     const expiring = options.creationLifetimes !== undefined && path === "/api/expiring/create";
     const create = path === "/api/v1/create" || expiring;
     if (!create && path !== "/api/v1/retrieve") return reply(404);
-    if (req.method === "OPTIONS" && origins.length && !url.includes("?")) return reply(204);
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");
       return reply(405);
@@ -85,11 +66,5 @@ export function buildServer(store: Store, options: Options) {
     });
   }
 
-  // Handle missing Host and unsupported expectations here to include no-store.
-  const server = createServer({ joinDuplicateHeaders: true, requireHostHeader: false }, handle);
-  server.on("checkExpectation", handle);
-  server.on("clientError", (_error, socket) => {
-    if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
-  });
-  return server;
+  return createServer({ joinDuplicateHeaders: true }, handle);
 }

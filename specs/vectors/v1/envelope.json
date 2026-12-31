@@ -163,6 +163,10 @@
     {
       "envelope": "000dffffffffffffffff0003612f6263",
       "error": "malformed-envelope"
+    },
+    {
+      "envelope": "000900000000000000000000612f62",
+      "error": "malformed-envelope"
     }
   ]
 }
