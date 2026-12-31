@@ -53,8 +53,10 @@ the secret.
 
 ## Browsers
 
-Browsers use Fetch, which can hide redirects and send a request again after
-HTTP 421. See the
+Browsers and callers that supply `fetch` use Fetch, which can hide redirects
+and send a request again after HTTP 421. In Node.js, when no `fetch` option is
+supplied and the built-in HTTP request API is available, the client uses
+`node:http` or `node:https` directly and dispatches the request once. See the
 [browser limitations](https://github.com/reharis/once/blob/main/specs/vectors/v1/sdk-transport.md#browser-checks).
 Once servers send no CORS headers by default. Serve your page from the same
 origin as the API.

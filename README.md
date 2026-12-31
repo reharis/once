@@ -47,7 +47,6 @@ a seven-day lifetime. The link format and retrieval API are unchanged.
 | [web](web) | Browser interface for `once.reharis.com` and local demo |
 | [servers/cloudflare](servers/cloudflare) | Cloudflare Worker, D1 migrations and self-hosting guide |
 | [servers/node](servers/node) | In-memory Node.js reference server and API conformance tests |
-| [decisions.md](decisions.md) | Agreed decisions |
 | [RELEASING.md](RELEASING.md) | SDK versions, tags and release steps |
 
 ## Install an SDK
@@ -57,50 +56,8 @@ npm install @reharis/once-sdk
 go get github.com/reharis/once/sdks/go
 ```
 
-See the [Go examples](sdks/go/README.md).
-
-## TypeScript SDK
-
-```ts
-import { createClient } from "@reharis/once-sdk";
-
-const once = createClient({ origin: "https://once.example" });
-
-const { token, link } = await once.create({
-  content: new TextEncoder().encode("hello"),
-  mimeType: "text/plain",
-  passphrase: "optional",
-});
-
-// This consumes the secret.
-const { content, mimeType } = await once.retrieve(token, "optional");
-```
-
-`link` is the deployment origin, then `/s#`, then the token. Use the link or
-the token, whichever suits your application. `retrieve` takes the token.
-
-To use your own transport, call `seal` and `prepareRetrieval` directly. They
-do the cryptography and make no requests. They do not know the origin, so
-`seal` returns only the token.
-
-## SDK compatibility
-
-Both SDKs use the [same contract](specs/sdk/v1.md). Test the shared cases
-with `(cd sdks/typescript && npm test)` and `(cd sdks/go && go test -count=1 ./...)`.
-The tests start isolated local servers.
-
-- Both clients accept HTTP on literal loopback hosts for local tests.
-- The default retrieval limit is 1 MiB of encrypted data. For larger records,
-  set `maxBlobBytes` in TypeScript or pass a second argument to Go's
-  `NewClient` **before retrieval**. A limit error can consume the only copy.
-- Go callers can omit `Protection.Cost`. Explicit costs use a pointer.
-  See the [Go examples](sdks/go/README.md).
-- The TypeScript client uses raw HTTP when Node's built-in request API is
-  available. Browsers and callers that supply `fetch` use Fetch. It can hide
-  redirects or discard a mislabeled blob. In a local test, Chrome sent the
-  full retrieval request twice after HTTP 421. See the
-  [browser limitations](specs/vectors/v1/sdk-transport.md#browser-checks).
-  Use the default Go or Node transport when single dispatch is required.
+See the [TypeScript SDK](sdks/typescript/README.md) and [Go SDK](sdks/go/README.md)
+for usage, limits and transport details.
 
 ## What a deployment decides
 

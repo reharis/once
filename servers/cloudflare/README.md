@@ -73,7 +73,7 @@ property to the local `wrangler.jsonc` and run `npm run check` and
 },
 ```
 
-The [TypeScript SDK](../../README.md#typescript-sdk) creates links of the
+The [TypeScript SDK](../../sdks/typescript/README.md) creates links of the
 form `/s#<token>`. Read the token from the URL fragment in the browser.
 Wait for the recipient to select **Reveal** before calling `retrieve`.
 A successful call consumes the secret. Keep third-party scripts off both
