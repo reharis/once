@@ -104,40 +104,13 @@ test("routing, media type and coding errors leave the record intact", async t =>
   }
   for (const path of [create, retrieve]) {
     for (const method of ["OPTIONS", "GET", "PUT"]) {
-      const result = await send(origin, path, undefined, method, { Origin: "https://app.example" });
+      const result = await send(origin, path, undefined, method, {});
       assert.equal(result.status, 405);
-      assert.equal(result.headers.has("access-control-allow-origin"), false);
     }
   }
   const result = await send(origin, retrieve, r.credentials, "POST", { "Content-Type": binary.toUpperCase() });
   assert.deepEqual(result.bytes, r.blob);
 });
-
-const app = "https://app.example";
-for (const allowed of [app, "*"]) {
-  test(`CORS for ${allowed}`, async t => {
-    const { origin } = await local(t, createStore(1), { maxBlobBytes: 284, origins: [allowed] });
-    for (const path of [create, retrieve]) {
-      const preflight = await send(origin, path, undefined, "OPTIONS", {
-        Origin: app, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type",
-      });
-      assert.equal(preflight.status, 204);
-      assert.equal(preflight.headers.get("access-control-allow-origin"), allowed);
-      assert.equal(preflight.headers.get("access-control-allow-methods"), "POST");
-      assert.equal(preflight.headers.get("access-control-allow-headers"), "Content-Type");
-    }
-    for (const source of [app, "https://other.example"]) {
-      const { headers } = await send(origin, retrieve, record().credentials, "POST",
-        { Origin: source, "Content-Type": binary });
-      assert.equal(headers.get("vary"), "Origin");
-      assert.equal(headers.has("access-control-allow-credentials"), false);
-      if (source === app || allowed === "*") {
-        assert.equal(headers.get("access-control-allow-origin"), allowed);
-        assert.equal(headers.get("access-control-expose-headers"), "Retry-After");
-      } else assert.equal(headers.has("access-control-allow-origin"), false);
-    }
-  });
-}
 
 test("SDK round trip", async t => {
   const { origin } = await local(t);

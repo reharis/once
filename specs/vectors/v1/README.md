@@ -40,6 +40,6 @@ Cases that need control of the server are in `server.test.ts` beside it.
 [sdk-cases.json](sdk-cases.json) checks shared SDK behavior. Follow
 [sdk-transport.md](sdk-transport.md) to run the cases. Edit these by hand.
 
-From `sdks/typescript`, run `npm run vectors` to regenerate the protocol JSON.
-Run `npm run vectors:check` to compare without writing. Run
-`node --test test/vectors.test.ts` to check the SDK and Node crypto results.
+The protocol JSON files are frozen. Add or change cases by hand. From
+`sdks/typescript`, run `node --test test/vectors.test.ts` to check the SDK
+and Node crypto results.

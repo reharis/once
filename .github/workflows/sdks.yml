@@ -32,7 +32,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run vectors:check
       - run: npm test
       - name: Install the packed package and use it
         run: |

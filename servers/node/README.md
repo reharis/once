@@ -27,7 +27,6 @@ numeric settings. Leave optional settings unset to disable them.
 | ONCE_THRESHOLD | 3 | Mismatches that destroy a record |
 | ONCE_LIFETIME_MS | No expiry | Milliseconds from creation |
 | ONCE_MAX_BLOB_BYTES | 1048576 | Blob limit in bytes, excluding the 64-byte prefix |
-| ONCE_CORS_ORIGINS | Off | Comma-separated exact HTTP or HTTPS origins without spaces or trailing slashes, or `*` |
 
 The server checks expiry on retrieval and removes expired records every
 second. Until removal, a duplicate creation returns 409.
